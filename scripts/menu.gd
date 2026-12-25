@@ -24,6 +24,7 @@ func _ready() -> void:
 	$Buttons/Music.pressed.connect(_toggle.bind("Music"))
 	$Buttons/Effects.pressed.connect(_toggle.bind("Effects"))
 	$Buttons/Quit.pressed.connect(get_tree().quit)
+	$Buttons/Quit.visible = not OS.has_feature("web")  # ei nettside kan ikkje avslutte seg sjølv
 	_update_labels()
 
 	$Buttons/Start.grab_focus()

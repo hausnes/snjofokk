@@ -2,6 +2,8 @@
 
 Eit originalt arkadespel i retro pikselstil, laga i Godot 4.8. Nissen forsvarer jula med snøballar. Sjangeren er vertikal skrollar, med eigne figurar, brett og grafikk.
 
+**Spel i nettlesaren:** https://hausnes.github.io/Snjofokk/ (krev tastatur eller handkontroll)
+
 ## Køyre spelet
 
 ```sh
@@ -184,6 +186,38 @@ python3 tools/lag_lyd.py
 ```
 
 `--fixed-fps 60` lèt testane køyre så fort maskina klarer, i staden for i sanntid.
+
+## Eksportere spelet
+
+```sh
+tools/eksporter.sh            # alle tre
+tools/eksporter.sh web        # berre éi: mac, windows eller web
+```
+
+Resultatet hamnar i `build/`, som ikkje er med i git. Skriptet krev eksportmalane til same Godot-versjon: **Editor > Manage Export Templates**. Oppsettet ligg i `export_presets.cfg` (**Project > Export** i editoren).
+
+| Utgåve | Fil | Merk |
+|---|---|---|
+| Mac | `build/Snjofokk-mac.zip` | Apple Silicon og Intel. Ikkje notarisert, sjå under |
+| Windows | `build/Snjofokk-windows.zip` | 64-bit, éi `.exe`-fil. Ikkje signert |
+| Nettlesar | `build/Snjofokk-web.zip` | Pakk ut på ein nettstad, eller last opp på itch.io |
+
+Mac og Windows åtvarar mot spelet fyrste gong, fordi det ikkje er signert med eit betalt utviklarsertifikat:
+
+- **Mac:** Prøv å opne appen, gå til **Systeminnstillingar > Personvern og sikkerheit**, og vel **Opne likevel**.
+- **Windows:** Vel **Meir informasjon > Køyr likevel**.
+
+Nettutgåva må køyre frå ein webtenar, ikkje ved å dobbeltklikke på fila:
+
+```sh
+python3 -m http.server 8000 --directory build/web
+```
+
+### Automatisk publisering
+
+`.github/workflows/pages.yml` køyrer ved kvar push til `main`: testar spelet, byggjer nettutgåva og legg ho på GitHub Pages. Feilar ein test, blir ingenting publisert, og den gamle utgåva blir liggjande.
+
+Det må slåast på éin gong i repoet på GitHub: **Settings > Pages > Source: GitHub Actions**.
 
 ## Vegen vidare
 

@@ -47,7 +47,8 @@ func _run() -> void:
 	_check(main.lives == 4 and player.giants == 1, "kakao og kjempesnøball")
 
 	# Sparken tek fyrste treffet, det neste kostar eit liv og eitt hakk.
-	main.spawn("S", player.position)
+	var seller: Node2D = main.spawn("S", player.position)
+	seller.set_physics_process(false)  # stå i ro, så han framleis er borti nissen
 	await _wait(5)
 	_check(main.lives == 4 and not player.has_kicksled, "sparken tek støyten")
 	await _wait(100)
