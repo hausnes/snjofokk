@@ -1,0 +1,4 @@
+# Same linjeskift på alle maskiner
+* text=auto eol=lf
+*.png binary
+*.wav binary

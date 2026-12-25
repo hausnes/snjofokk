@@ -1,0 +1,9 @@
+# Mellomlager som Godot lagar på nytt
+.godot/
+
+# Eksporterte utgåver av spelet
+build/
+
+# macOS og Python
+.DS_Store
+__pycache__/

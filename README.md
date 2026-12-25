@@ -1,0 +1,196 @@
+# Snjofokk
+
+Eit originalt arkadespel i retro pikselstil, laga i Godot 4.8. Nissen forsvarer jula med snøballar. Sjangeren er vertikal skrollar, med eigne figurar, brett og grafikk.
+
+## Køyre spelet
+
+```sh
+godot --path .        # start spelet i menyen
+godot --path . -- --boss  # hopp rett til bossen
+godot --editor --path .   # opne prosjektet i editoren (F5 startar spelet, Cmd+B på Mac)
+```
+
+## Kontroll
+
+| Handling | Tastatur | Handkontroll (Xbox-namn) |
+|---|---|---|
+| Gå | Piltastar | Styrekryss eller venstre stikke |
+| Kast på skrå til venstre | Z | X |
+| Kast rett fram | X | A |
+| Kast på skrå til høgre | C | B |
+| Kast kjempesnøball | Mellomrom | Y |
+| Pause | Esc eller P | Start |
+
+I menyen vel du med piltastar og Enter eller X. Mus og handkontroll verkar òg.
+
+Hald inne for å kaste fleire. Trykk knappane omtrent samtidig (innan 0,08 sekund) for kombinasjonar. Elles gjeld den siste knappen du trykte:
+
+- Z + X: rett til venstre
+- X + C: rett til høgre
+- Z + C: begge skråretningane
+- Z + X + C: tre ballar i vifte
+
+## Reglar
+
+- Skjermen skrollar oppover av seg sjølv. Blir du klemd mellom ei hindring og nedste kant, mistar du eit liv.
+- Tre og vedstablar stoppar både nissen, fiendane og alt som blir kasta. Bruk dei som dekning.
+- Mistar du eit liv, mistar du òg sparken og eitt hakk av sokkar og vottar.
+- Ved enden av brettet stoppar skjermen, og Direktør Rabatt kjem.
+- Du har tre liv, og er usårbar i to sekund etter eit treff.
+
+### Fiendar
+
+| Fiende | Treff | Poeng | Oppførsel |
+|---|---|---|---|
+| Reklameseljar | 1 | 100 | Går mot deg og kastar tilbodslappar |
+| Pakkedrone | 2 | 250 | Flyg over hindringar og slepp tre kjempesnøballar |
+| Robotnisse | 3 | 300 | Stoppar, ristar og spring rett mot deg. Tre stoppar han |
+
+### Ting å plukke opp
+
+| Ting | Verknad |
+|---|---|
+| Ullsokkar | Går raskare, opptil to hakk |
+| Vottar | Kastar raskare, opptil to hakk |
+| Spark | Toler eitt treff, men ikkje å bli klemd |
+| Kakao | Eitt ekstra liv |
+| Kjempesnøball | Granat som gjer 4 i skade i heile ringen. Du kan ha tre |
+
+### Direktør Rabatt
+
+Han tek berre skade når lokket er **ope**. Då angrip han òg.
+
+| Angrep | Slik unngår du det |
+|---|---|
+| Lappevifte | Stå i opninga mellom lappane. Neste bølgje er forskyvd |
+| Kjempesnøball | Kom deg ut av den raude ringen, og sjå opp for dei åtte isbitane |
+| Stormløp | Han siktar seg inn og ristar fyrst. Gå til sida |
+
+Under halv helse kastar han fleire lappar og snøballar, og alt går fortare. Eksplosjonar og stormløp knuser vedstablane, så dekninga varer ikkje evig.
+
+## Filene
+
+| Mappe | Innhald |
+|---|---|
+| `scenes/` | Scener: kva nodar som finst, og korleis dei er sette saman |
+| `scripts/` | GDScript: korleis nodane oppfører seg |
+| `assets/` | Bilete, font og lyd |
+| `tools/lag_grafikk.py` | Teiknar bileta frå tekstrutenett |
+| `tools/lag_lyd.py` | Lagar lydeffektar og musikk frå bølgjeformer |
+| `tests/` | Automatiske testar utan vindauge |
+| `project.godot` | Innstillingar, oppløysing og tastar |
+
+`.import`- og `.uid`-filene lagar Godot sjølv. Dei skal vere med i git. Mappa `.godot/` er mellomlager og skal ikkje vere med.
+
+## Viktige konsept
+
+### Nodar og scener
+Alt i spelet er **nodar** i eit tre, omtrent som DOM-en i nettlesaren. Ei **scene** er eit lagra tre som kan brukast om att, som ein komponent.
+
+```
+Main (Node2D)
+├── Ground (TextureRect)           snøen
+├── World (Node2D)                 alt som står på bakken
+│   ├── Player (CharacterBody2D)   nissen, ei eiga scene
+│   │   ├── Sprite2D               biletet
+│   │   ├── CollisionShape2D       det som støyter mot hindringar
+│   │   └── Hurtbox (Area2D)       det som kan bli treft
+│   └── ...                        tre, vedstablar og fiendar kjem til undervegs
+├── Camera2D                       flyttar seg oppover
+│   ├── Snowballs                  det nissen kastar
+│   └── Flyers                     det fiendane kastar
+└── Hud (CanvasLayer)              poeng og liv, uavhengig av kameraet
+```
+
+Nodar lenger nede i treet blir teikna oppå dei over. `World` har `y_sort_enabled`, så der blir den som står nedst på skjermen teikna framfor.
+
+### Spel-løkka
+Godot kallar `_ready()` når noden er klar, og `_physics_process(delta)` 60 gonger i sekundet. `delta` er tida sidan sist, i sekund. Gong fart med `delta`, så blir farten lik på alle maskiner. `move_and_slide()` gjer dette sjølv.
+
+### Signal
+Ein node kan seie frå om noko utan å vite kven som lyttar, som `EventEmitter` i JS. Nissen sender `snowball_thrown`, og `main.gd` lagar snøballen.
+
+### Instansiering
+`preload("...tscn")` hentar oppskrifta, `instantiate()` lagar eit eksemplar, og `add_child()` set det inn i spelet. `queue_free()` fjernar det att.
+
+### Handlingar, ikkje tastar
+Koden spør etter `throw_left`, ikkje etter Z. Koplingane ligg i **Project > Project Settings > Input Map**, så tastatur og handkontroll brukar same kode.
+
+### Autoskrolling
+Verda står stille, og **kameraet** flyttar seg oppover. Kameraet flyttar seg berre heile pikslar, elles ville grafikken ha dirra. Kasta er barn av kameraet, så dei har same fart på skjermen uansett skrolling.
+
+### Kollisjonslag
+Kvar ting ligg på eit **lag** (kva han er) og har ei **maske** (kva han ser etter). Båe er bitfelt: lag 1 har verdi 1, lag 2 har 2, lag 3 har 4 og lag 5 har 16. Snøballen har maske 1 + 4 = 5, altså hindringar og fiendar. Laga har namn i **Project Settings > Layer Names**.
+
+| Node | Bruk |
+|---|---|
+| `StaticBody2D` | Står stille og er solid (tre) |
+| `CharacterBody2D` | Blir flytta av kode og stoppar mot solide ting (nissen, fiendar) |
+| `Area2D` | Merkar overlapp, men er ikkje solid (kast, hurtbox) |
+
+### Brettet
+`scripts/level_1.gd` er rein data: kvar rad er ein avstand og 14 teikn. Endre teikna for å byggje om brettet.
+
+### Bossen og `await`
+Angrepa i `scripts/boss.gd` er skrivne som ei oppskrift, omtrent som ein `async`-funksjon i JS: gjer noko, `await _wait(0.4)`, gjer neste ting. Ventinga er ein **tween** som høyrer til bossen. Når han er slått, blir tweenen stoppa, og då stoppar oppskrifta òg.
+
+### Arv og tilstandsmaskiner
+`enemy.gd` er ein basisklasse med det alle fiendar har felles: helse, treff og poeng. `seller.gd`, `drone.gd` og `robot.gd` skriv `extends Enemy` og lagar berre si eiga `_act()`, som metodar i ein underklasse i JS eller Python.
+
+Robotnissen er ei **tilstandsmaskin**: Han er alltid i éin av tilstandane gå, sikte, springe eller kvile. Samanlikn med bossen, som løyser same problem med `await`.
+
+### Autoload og lyd
+`scripts/sound.gd` er ein **autoload**: ein node som lever gjennom heile spelet, også når scenene blir bytte. Difor kan alle skript skrive `Sound.play("hit")`, og musikken hakkar ikkje. Lista over autoloads ligg i **Project Settings > Globals**.
+
+Musikk og effektar går på kvar sin **bus**, som kanalar på eit miksebord. Vala frå menyen blir lagra i `user://settings.cfg`, ei mappe Godot held av til spelet på maskina.
+
+Musikken er skriven som tekst i `tools/lag_lyd.py`, til dømes `D5:1 F5:1 A5:2` (tone og lengd i åttandedelar). Endre tonane, køyr skriptet, og høyr resultatet.
+
+### Byte av scene
+Menyen og spelet er kvar si scene. `change_scene_to_file()` slettar den gamle og lastar den nye. `static var practice_boss` høyrer til klassen og ikkje noden, så verdien overlever bytet.
+
+### Grupper
+Ei **gruppe** er ein merkelapp på nodar, som ein CSS-klasse. Vedstablane er i gruppa `breakable`, så eksplosjonane veit kva dei kan knuse.
+
+### Koordinatar
+(0, 0) er øvst til venstre, og **y aukar nedover**. Opp er difor `Vector2(0, -1)`.
+
+### Pikselgrafikk
+Spelet blir teikna i 224×256 og skalert opp med heile tal. Filteret er «Nearest», så pikslane blir skarpe.
+
+## GDScript for JS- og Python-folk
+
+| GDScript | Tilsvarar |
+|---|---|
+| `var x := 5` | Variabel der typen blir utleidd, som `let x = 5` i TypeScript |
+| `func f(a: int) -> void:` | `def f(a: int) -> None:` i Python |
+| `$Sprite2D` | `querySelector` for barnenodar |
+| `@export var speed` | Variabel du kan endre i Inspector i editoren |
+| `extends Area2D` | Arv; skriptet er sjølve noden |
+| `func(x): return x * 2` | `x => x * 2` i JS |
+
+Innrykk styrer blokker, som i Python.
+
+## Test og grafikk
+
+```sh
+godot --headless --import                              # første gong, etter kloning
+godot --headless --fixed-fps 60 --script tests/test_game.gd
+godot --headless --fixed-fps 60 --script tests/test_boss.gd
+godot --headless --fixed-fps 60 --script tests/test_menu.gd
+godot --headless --fixed-fps 60 --script tests/test_upgrades.gd
+python3 tools/lag_grafikk.py                           # krev Pillow
+python3 tools/lag_lyd.py
+```
+
+`--fixed-fps 60` lèt testane køyre så fort maskina klarer, i staden for i sanntid.
+
+## Vegen vidare
+
+- [x] Nissen går og kastar
+- [x] Autoskrolling og hindringar
+- [x] Fyrste fiende, treff, liv og poeng
+- [x] Fleire fiendar: pakkedronar og robotnissar
+- [x] Oppgraderingar, kjempesnøball og pause
+- [x] Boss: Direktør Rabatt, med stoppa skrolling
+- [x] Lyd, musikk og meny

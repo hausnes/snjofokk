@@ -1,0 +1,83 @@
+class_name Hud
+extends CanvasLayer
+## Poeng, liv, bosshelse og sluttmelding. Eit CanvasLayer følgjer ikkje kameraet.
+##
+## process_mode er sett til «Always» i scena, så denne verkar òg i pause.
+
+signal restart_requested
+signal menu_requested
+
+const RESTART_DELAY := 0.6  # så eit siste kast ikkje startar spelet på nytt
+
+var _wait_left := 0.0
+var _notice_tween: Tween
+
+@onready var _score: Label = $Score
+@onready var _lives: Label = $Lives
+@onready var _message: Control = $Message
+@onready var _pause: Control = $Pause
+@onready var _notice: Label = $Notice
+@onready var _boss_bar: Control = $BossBar
+@onready var _boss_health: ColorRect = $BossBar/Health
+@onready var _boss_width := _boss_health.size.x
+
+
+func _ready() -> void:
+	$Pause/Buttons/Resume.pressed.connect(_set_paused.bind(false))
+	$Pause/Buttons/Menu.pressed.connect(menu_requested.emit)
+
+
+func _set_paused(value: bool) -> void:
+	Sound.play("menu_select")
+	get_tree().paused = value
+	_pause.visible = value
+	if value:
+		$Pause/Buttons/Resume.grab_focus()
+
+
+func show_score(value: int) -> void:
+	_score.text = "POENG %05d" % value  # same formatering som i Python
+
+
+func show_lives(value: int) -> void:
+	_lives.text = "LIV %d" % value
+
+
+func show_giants(count: int) -> void:
+	$Giants.text = str(count)
+
+
+## Kort melding som tonar ut.
+func show_notice(text: String) -> void:
+	_notice.text = text
+	_notice.modulate.a = 1.0
+	if _notice_tween:
+		_notice_tween.kill()
+	_notice_tween = create_tween()
+	_notice_tween.tween_property(_notice, "modulate:a", 0.0, 0.5).set_delay(1.8)
+
+
+## ratio går frå 1 (full helse) til 0.
+func show_boss_health(ratio: float) -> void:
+	_boss_bar.visible = ratio > 0.0
+	_boss_health.size.x = ceilf(_boss_width * ratio)
+
+
+func show_message(title: String) -> void:
+	$Message/Title.text = title
+	_message.show()
+	_wait_left = RESTART_DELAY
+
+
+func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("back"):
+		if _message.visible:
+			menu_requested.emit()
+		else:
+			_set_paused(not _pause.visible)
+		return
+	if not _message.visible:
+		return
+	_wait_left -= delta
+	if _wait_left <= 0.0 and Input.is_action_just_pressed("throw_center"):
+		restart_requested.emit()
