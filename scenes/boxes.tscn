@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/boxes.png" id="1"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(30, 12)
+
+[node name="Boxes" type="StaticBody2D" groups=["breakable"]]
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(8, -3)
+texture = ExtResource("1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(8, 0)
+shape = SubResource("shape")

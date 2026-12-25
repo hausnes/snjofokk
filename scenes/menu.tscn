@@ -93,9 +93,9 @@ horizontal_alignment = 1
 
 [node name="Buttons" type="VBoxContainer" parent="."]
 offset_left = 78.0
-offset_top = 104.0
+offset_top = 90.0
 offset_right = 160.0
-offset_bottom = 194.0
+offset_bottom = 209.0
 theme_override_constants/separation = 0
 
 [node name="Start" type="Button" parent="Buttons"]
@@ -111,6 +111,19 @@ alignment = 0
 action_mode = 0
 script = ExtResource("7")
 
+[node name="Level2" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+text = "START PÅ BRETT 2"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
 [node name="Practice" type="Button" parent="Buttons"]
 layout_mode = 2
 theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
@@ -118,7 +131,20 @@ theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
-text = "ØV PÅ BOSSEN"
+text = "ØV PÅ BOSS 1"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="Practice2" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+text = "ØV PÅ BOSS 2"
 flat = true
 alignment = 0
 action_mode = 0

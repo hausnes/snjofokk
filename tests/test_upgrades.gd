@@ -36,7 +36,7 @@ func _run() -> void:
 		valid = valid and row[1].length() == 14 and row[0] > last
 		last = row[0]
 		for symbol in row[1]:
-			valid = valid and (symbol == "." or main.LEVEL_SCENES.has(symbol) or main.PICKUPS.has(symbol))
+			valid = valid and (symbol == "." or main._scenes.has(symbol) or main.PICKUPS.has(symbol))
 	_check(valid, "brettfila er gyldig")
 
 	for symbol in ["U", "U", "U", "M", "P", "K", "B"]:

@@ -149,6 +149,7 @@ CHORDS = {
     "Bb": ("Bb", "D", "F"), "Gm": ("G", "Bb", "D"), "A": ("A", "C#", "E"),
     "F": ("F", "A", "C"), "Em": ("E", "G", "B"), "G": ("G", "B", "D"),
     "D": ("D", "F#", "A"), "B": ("B", "D#", "F#"),
+    "Cm": ("C", "Eb", "G"), "Ab": ("Ab", "C", "Eb"), "Eb": ("Eb", "G", "Bb"), "Fm": ("F", "Ab", "C"),
 }
 
 LEVEL = """
@@ -178,6 +179,29 @@ G5:2 E5:2 B4:4      | C5:2 E5:2 A5:4
 G5:3 E5:1 C5:2 E5:2 | D5:6 -:2
 """
 MENU_CHORDS = "G D C G Em Am C D"
+
+
+# Gåvelageret om natta: snikande, i c-moll.
+LEVEL2 = """
+C5:1 -:1 Eb5:1 G5:1 F5:1 Eb5:1 D5:2  | C5:1 Eb5:1 D5:1 B4:1 C5:2 G4:2
+Ab4:1 C5:1 Eb5:2 D5:1 C5:1 Bb4:2     | B4:2 D5:1 F5:1 Eb5:1 D5:1 G4:2
+C5:1 -:1 Eb5:1 G5:1 Ab5:1 G5:1 F5:2  | Eb5:1 G5:1 Bb5:2 G5:2 Eb5:2
+F5:1 Ab5:1 G5:1 F5:1 Eb5:2 C5:2      | D5:2 B4:2 G4:2 -:2
+Ab5:3 G5:1 Eb5:2 C5:2                | Bb5:3 Ab5:1 F5:2 D5:2
+G5:2 Eb5:1 D5:1 C5:2 Eb5:2           | G5:1 F5:1 Eb5:1 D5:1 C5:4
+F5:2 C5:1 F5:1 Ab5:2 F5:2            | Eb5:2 G4:1 C5:1 Eb5:2 G5:2
+D5:1 F5:1 Ab5:2 G5:1 F5:1 D5:2       | B4:2 D5:2 G4:4
+"""
+LEVEL2_CHORDS = "Cm Cm Ab G Cm Eb Fm G Ab Bb Cm Cm Fm Cm Bb G"
+
+# Overpakkaren: ei maskin i høgt tempo.
+BOSS2 = """
+D5:1 D5:1 -:1 Ab5:1 G5:1 F5:1 D5:2   | D5:1 D5:1 -:1 A5:1 Bb5:1 A5:1 F5:2
+G5:1 F5:1 E5:1 C#5:1 D5:2 A4:2       | E5:1 G5:1 C#5:1 E5:1 A4:4
+Bb4:2 D5:1 F5:1 Bb5:3 A5:1           | G5:1 Bb5:1 E5:2 C5:4
+F5:1 D5:1 G5:1 D5:1 Ab5:1 D5:1 A5:2  | C#5:1 E5:1 G5:1 Bb5:1 A5:4
+"""
+BOSS2_CHORDS = "Dm Dm Gm A Bb C Dm A"
 
 
 def make_song(name, melody, chords, bpm, lead, drums=True, driving=False, peak=0.6):
@@ -243,4 +267,9 @@ if __name__ == "__main__":
     make_song("music_boss", BOSS, BOSS_CHORDS, 164, "square", driving=True)
     make_jingle("win", "D5:1 F#5:1 A5:2 B5:1 A5:1 F#5:1 A5:1 D6:5")
     make_jingle("game_over", "A4:2 F4:2 E4:1 C#4:2 D4:5", "pulse")
+    make_song("music_level2", LEVEL2, LEVEL2_CHORDS, 118, "square")
+    make_song("music_boss2", BOSS2, BOSS2_CHORDS, 172, "pulse", driving=True)
+    laser = silence(0.3)
+    add_tone(laser, 0, 0.28, 1500, 0.5, "pulse", 220, 2)
+    save("laser", laser, 0.45)
     print("Lagra lyd i", OUT)

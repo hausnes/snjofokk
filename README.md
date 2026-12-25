@@ -2,7 +2,7 @@
 
 Eit originalt arkadespel i retro pikselstil, laga i Godot 4.8. Nissen forsvarer jula med snøballar. Sjangeren er vertikal skrollar, med eigne figurar, brett og grafikk.
 
-**Spel i nettlesaren:** https://hausnes.github.io/Snjofokk/ (krev tastatur eller handkontroll)
+**Spel i nettlesaren:** https://www.hausnes.no/snjofokk/ (krev tastatur eller handkontroll)
 
 ## Køyre spelet
 
@@ -47,6 +47,8 @@ Hald inne for å kaste fleire. Trykk knappane omtrent samtidig (innan 0,08 sekun
 | Reklameseljar | 1 | 100 | Går mot deg og kastar tilbodslappar |
 | Pakkedrone | 2 | 250 | Flyg over hindringar og slepp tre kjempesnøballar |
 | Robotnisse | 3 | 300 | Stoppar, ristar og spring rett mot deg. Tre stoppar han |
+| Teiprull (brett 2) | 2 | 150 | Rullar fort og sprett i veggar og hyller |
+| Skannar (brett 2) | 2 | 200 | Siktar med stipla linje og skyt laser. Hyller og esker stoppar strålen |
 
 ### Ting å plukke opp
 
@@ -69,6 +71,20 @@ Han tek berre skade når lokket er **ope**. Då angrip han òg.
 | Stormløp | Han siktar seg inn og ristar fyrst. Gå til sida |
 
 Under halv helse kastar han fleire lappar og snøballar, og alt går fortare. Eksplosjonar og stormløp knuser vedstablane, så dekninga varer ikkje evig.
+
+### Brett 2: Gåvelageret
+
+**Samlebanda** dreg både deg og fiendane i pilretninga. Hyller toler alt, medan pappesker kan sprengjast.
+
+**Overpakkaren** er boss her. Han tek berre skade i den opne **luka**, og ho flyttar seg mellom tre stader.
+
+| Angrep | Slik unngår du det |
+|---|---|
+| Pakkeregn | Stå i ei stripe utan varsel. Minst to av sju er alltid trygge |
+| Laservifte | Gå ut av dei stipla linjene før dei blir til strålar |
+| Teiprullar | Skyt dei eller vik unna. Dei gir ikkje poeng her |
+
+Under halv helse snur han samlebanda heile tida og set opp farten på dei.
 
 ## Filene
 
@@ -131,15 +147,21 @@ Kvar ting ligg på eit **lag** (kva han er) og har ei **maske** (kva han ser ett
 | `Area2D` | Merkar overlapp, men er ikkje solid (kast, hurtbox) |
 
 ### Brettet
-`scripts/level_1.gd` er rein data: kvar rad er ein avstand og 14 teikn. Endre teikna for å byggje om brettet.
+`scripts/level_1.gd` og `level_2.gd` er rein data: kvar rad er ein avstand og 14 teikn. Endre teikna for å byggje om brettet. Øvst i fila står golv, musikk, hindringar og boss. Eit nytt brett er ei ny slik fil, pluss éi linje i `LEVELS` i `main.gd`.
 
 ### Bossen og `await`
-Angrepa i `scripts/boss.gd` er skrivne som ei oppskrift, omtrent som ein `async`-funksjon i JS: gjer noko, `await _wait(0.4)`, gjer neste ting. Ventinga er ein **tween** som høyrer til bossen. Når han er slått, blir tweenen stoppa, og då stoppar oppskrifta òg.
+Angrepa i `scripts/director.gd` og `packer.gd` er skrivne som ei oppskrift, omtrent som ein `async`-funksjon i JS: gjer noko, `await _wait(0.4)`, gjer neste ting. Ventinga er ein **tween** som høyrer til bossen. Når han er slått, blir tweenen stoppa, og då stoppar oppskrifta òg.
 
 ### Arv og tilstandsmaskiner
 `enemy.gd` er ein basisklasse med det alle fiendar har felles: helse, treff og poeng. `seller.gd`, `drone.gd` og `robot.gd` skriv `extends Enemy` og lagar berre si eiga `_act()`, som metodar i ein underklasse i JS eller Python.
 
 Robotnissen er ei **tilstandsmaskin**: Han er alltid i éin av tilstandane gå, sikte, springe eller kvile. Samanlikn med bossen, som løyser same problem med `await`.
+
+### Malmetode
+`boss.gd` eig gangen i kampen (`_fight()`), men kallar tomme funksjonar som `_attacks()` og `_reposition()`. Kvar boss fyller inn sine eigne. Slik slepp dei to bossane å gjenta den same koden.
+
+### Strålar og eiga teikning
+`laser.gd` spør fysikkmotoren kvar strålen treffer (`intersect_ray`), og teiknar linja sjølv i `_draw()`, omtrent som `canvas` i nettlesaren. `queue_redraw()` ber om ny teikning.
 
 ### Autoload og lyd
 `scripts/sound.gd` er ein **autoload**: ein node som lever gjennom heile spelet, også når scenene blir bytte. Difor kan alle skript skrive `Sound.play("hit")`, og musikken hakkar ikkje. Lista over autoloads ligg i **Project Settings > Globals**.
@@ -181,6 +203,7 @@ godot --headless --fixed-fps 60 --script tests/test_game.gd
 godot --headless --fixed-fps 60 --script tests/test_boss.gd
 godot --headless --fixed-fps 60 --script tests/test_menu.gd
 godot --headless --fixed-fps 60 --script tests/test_upgrades.gd
+godot --headless --fixed-fps 60 --script tests/test_level2.gd
 python3 tools/lag_grafikk.py                           # krev Pillow
 python3 tools/lag_lyd.py
 ```
@@ -228,3 +251,4 @@ Det må slåast på éin gong i repoet på GitHub: **Settings > Pages > Source: 
 - [x] Oppgraderingar, kjempesnøball og pause
 - [x] Boss: Direktør Rabatt, med stoppa skrolling
 - [x] Lyd, musikk og meny
+- [x] Brett 2: Gåvelageret, med samleband og Overpakkaren

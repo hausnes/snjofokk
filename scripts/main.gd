@@ -9,14 +9,20 @@ const FLYER_SCENE := preload("res://scenes/flyer.tscn")
 const SHARD_SCENE := preload("res://scenes/shard.tscn")
 const GIANT_SNOWBALL_SCENE := preload("res://scenes/giant_snowball.tscn")
 const BLAST_SCENE := preload("res://scenes/blast.tscn")
-const BOSS_SCENE := preload("res://scenes/boss.tscn")
-## Teikna i brettfila. Ein Dictionary er som dict i Python.
-const LEVEL_SCENES := {
-	"T": preload("res://scenes/tree.tscn"),
-	"V": preload("res://scenes/logs.tscn"),
+const GIFT_SCENE := preload("res://scenes/gift.tscn")
+const BELT_SCENE := preload("res://scenes/belt.tscn")
+const LEVELS := {
+	1: preload("res://scripts/level_1.gd"),
+	2: preload("res://scripts/level_2.gd"),
+}
+## Fiendane, som er like på alle brett. Hindringane står i brettfila.
+## Ein Dictionary er som dict i Python.
+const ENEMY_SCENES := {
 	"S": preload("res://scenes/seller.tscn"),
 	"D": preload("res://scenes/drone.tscn"),
 	"R": preload("res://scenes/robot.tscn"),
+	"O": preload("res://scenes/tape_roll.tscn"),
+	"L": preload("res://scenes/scanner.tscn"),
 }
 const PICKUP_SCENE := preload("res://scenes/pickup.tscn")
 const PICKUPS := {
@@ -38,7 +44,10 @@ const DRONE_SHARDS := 4
 @export var start_at_boss := false
 
 ## Sett av menyen. static overlever at scena blir lasta på nytt.
+static var level_number := 1
 static var practice_boss := false
+## Det nissen har med seg frå brettet før. Tom når spelet startar på nytt.
+static var carried := {}
 
 ## «set» køyrer kvar gong verdien blir endra, som ein setter i JS.
 var lives := 3:
@@ -53,6 +62,9 @@ var score := 0:
 var _scroll_rest := 0.0  # brøkdelen av ein piksel me har til gode
 var _next_row := 0
 var _boss: Boss  # null til kampen startar
+var _won := false
+var _level: GDScript  # brettfila, til dømes level_1.gd
+var _scenes := {}  # teikn -> scene for dette brettet
 
 @onready var _player: Player = $World/Player
 @onready var _world: Node2D = $World
@@ -73,7 +85,14 @@ func _ready() -> void:
 	_hud.show_lives(lives)
 	_hud.show_score(score)
 
-	Sound.play_music("level")
+	_level = LEVELS[level_number]
+	_scenes = ENEMY_SCENES.merged(_level.OBSTACLES)
+	_ground.texture = _level.GROUND
+	_hud.set_notice_color(_level.NOTICE_COLOR)
+	_hud.show_notice("BRETT %d: %s" % [level_number, _level.NAME])
+	_restore_carried()
+
+	Sound.play_music(_level.MUSIC)
 	if start_at_boss or practice_boss:
 		_camera.position.y = _level_end()
 		_player.position.y += _level_end()
@@ -90,7 +109,7 @@ func _physics_process(delta: float) -> void:
 
 ## Kameraposisjonen der skrollinga stoppar.
 func _level_end() -> float:
-	return -float(Level1.LENGTH * TILE)
+	return -float(_level.LENGTH * TILE)
 
 
 func _scroll(delta: float) -> void:
@@ -111,20 +130,38 @@ func _scroll(delta: float) -> void:
 
 ## Lag radene like før dei kjem inn på toppen av skjermen.
 func _spawn_rows() -> void:
-	while _next_row < Level1.ROWS.size():
-		var row: Array = Level1.ROWS[_next_row]
+	while _next_row < _level.ROWS.size():
+		var row: Array = _level.ROWS[_next_row]
 		var y := -float(row[0] * TILE)
 		if y < _camera.position.y - TILE:
 			return
-		for column in row[1].length():
-			if row[1][column] != ".":
-				spawn(row[1][column], Vector2(column * TILE + TILE / 2.0, y))
+		_spawn_row(row[1], y)
 		_next_row += 1
+
+
+func _spawn_row(symbols: String, y: float) -> void:
+	var column := 0
+	while column < symbols.length():
+		var symbol := symbols[column]
+		if symbol == "<" or symbol == ">":
+			# Like teikn etter kvarandre blir eitt langt samleband.
+			var start := column
+			while column < symbols.length() and symbols[column] == symbol:
+				column += 1
+			var belt: Belt = BELT_SCENE.instantiate()
+			belt.tiles = column - start
+			belt.direction = 1.0 if symbol == ">" else -1.0
+			belt.position = Vector2(start * TILE, y)
+			_world.add_child(belt)
+			continue
+		if symbol != ".":
+			spawn(symbol, Vector2(column * TILE + TILE / 2.0, y))
+		column += 1
 
 
 func spawn(symbol: String, at: Vector2) -> Node2D:
 	var is_pickup := PICKUPS.has(symbol)
-	var scene: PackedScene = PICKUP_SCENE if is_pickup else LEVEL_SCENES[symbol]
+	var scene: PackedScene = PICKUP_SCENE if is_pickup else _scenes[symbol]
 	var node: Node2D = scene.instantiate()
 	node.position = at
 	if node is Pickup:
@@ -203,7 +240,19 @@ func _find_free_spot() -> Vector2:
 	return Vector2(SCREEN.x / 2.0, _camera.position.y + START_Y)
 
 
+## Etter eit tap startar same brett på nytt. Etter siger ventar neste brett.
 func _restart() -> void:
+	if _won and not practice_boss:
+		if LEVELS.has(level_number + 1):
+			level_number += 1
+			carried = {
+				"score": score, "lives": lives, "socks": _player.sock_level,
+				"mittens": _player.mitten_level, "giants": _player.giants,
+				"kicksled": _player.has_kicksled,
+			}
+		else:
+			level_number = 1
+			carried = {}
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
@@ -216,13 +265,16 @@ func _go_to_menu() -> void:
 # --- Bosskampen ---
 
 func _start_boss() -> void:
-	Sound.play_music("boss")
-	_boss = BOSS_SCENE.instantiate()
+	Sound.play_music(_level.BOSS_MUSIC)
+	_boss = _level.BOSS.instantiate()
+	_hud.set_boss_name(_boss.display_name)
 	_boss.arena = Rect2(_camera.position, SCREEN)
 	_boss.target = _player
 	_boss.position = _camera.position + Vector2(SCREEN.x / 2.0, -40)
 	_boss.flyer_thrown.connect(_launch.bind(FLYER_SCENE, _flyers))
 	_boss.bomb_thrown.connect(_on_bomb_thrown.bind(BOSS_SHARDS, false))
+	_boss.gift_dropped.connect(_launch.bind(Vector2.DOWN, GIFT_SCENE, _flyers))
+	_boss.minion_released.connect(_on_minion_released)
 	_boss.health_changed.connect(_hud.show_boss_health)
 	_boss.defeated.connect(_on_boss_defeated)
 	_boss.burst.connect(_explode.bind(false))
@@ -271,9 +323,35 @@ func _on_boss_defeated(points: int) -> void:
 	_player.invincible = true
 	for projectile in _flyers.get_children():
 		projectile.queue_free()
+	for node in _world.get_children():
+		if node is Enemy:
+			node.take_hit(99)
 
 
 func _on_boss_gone() -> void:
 	get_tree().paused = true
 	Sound.play("win")
-	_hud.show_message("JULA ER REDDA!")
+	_won = true
+	if practice_boss:
+		_hud.show_message("BOSSEN ER SLÅTT!", "KAST RETT FRAM FOR Å ØVE MEIR")
+	elif LEVELS.has(level_number + 1):
+		_hud.show_message("BRETT %d KLART!" % level_number, "KAST RETT FRAM FOR NESTE BRETT")
+	else:
+		_hud.show_message("JULA ER REDDA!", "KAST RETT FRAM FOR NYTT SPEL")
+
+
+## Hjelparar frå bossen gir ikkje poeng, elles kunne ein samle i det uendelege.
+func _on_minion_released(symbol: String, at: Vector2) -> void:
+	var minion: Enemy = spawn(symbol, at)
+	minion.points = 0
+
+
+func _restore_carried() -> void:
+	if carried.is_empty():
+		return
+	score = carried.score
+	lives = maxi(carried.lives, 3)  # eit nytt brett skal vere mogleg å klare
+	_player.sock_level = carried.socks
+	_player.mitten_level = carried.mittens
+	_player.giants = carried.giants
+	_player.has_kicksled = carried.kicksled

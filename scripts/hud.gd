@@ -63,8 +63,17 @@ func show_boss_health(ratio: float) -> void:
 	_boss_health.size.x = ceilf(_boss_width * ratio)
 
 
-func show_message(title: String) -> void:
+func set_boss_name(text: String) -> void:
+	$BossBar/Name.text = text
+
+
+func set_notice_color(color: Color) -> void:
+	_notice.add_theme_color_override("font_color", color)
+
+
+func show_message(title: String, hint := "KAST RETT FRAM FOR NYTT FORSØK") -> void:
 	$Message/Title.text = title
+	$Message/Hint.text = hint
 	_message.show()
 	_wait_left = RESTART_DELAY
 

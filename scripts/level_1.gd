@@ -10,6 +10,17 @@ class_name Level1
 ## Her stoppar skjermen og bossen kjem. Dei 16 siste rutene er arenaen.
 const LENGTH := 118
 
+const NAME := "SNØSKOGEN"
+const GROUND := preload("res://assets/snow.png")
+const NOTICE_COLOR := Color(0.149, 0.133, 0.227)
+const MUSIC := "level"
+const BOSS_MUSIC := "boss"
+const BOSS := preload("res://scenes/director.tscn")
+const OBSTACLES := {
+	"T": preload("res://scenes/tree.tscn"),
+	"V": preload("res://scenes/logs.tscn"),
+}
+
 const ROWS := [
 	[1, "T............T"],
 	[4, "T...........T."],

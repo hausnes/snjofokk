@@ -49,6 +49,7 @@ var has_kicksled := false:
 		$Kicksled.visible = value
 
 var invincible := false  # sann når bossen er slått
+var belt_push := Vector2.ZERO  # sett av samlebandet nissen står på
 var _invulnerable_left := 0.0
 var _cooldown_left := 0.0
 var _walk_time := 0.0
@@ -77,6 +78,8 @@ func _move(delta: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	# Nissen følgjer kameraet, så han står i ro på skjermen utan tastetrykk.
 	var step := direction * (speed + sock_level * SPEED_PER_LEVEL) * delta + Vector2.UP * scroll_step
+	step += belt_push * delta
+	belt_push = Vector2.ZERO  # bandet set han på nytt så lenge nissen står der
 	# Avgrens målet til skjermen FØR flyttinga. Å flytte han etterpå kunne ha
 	# dytta han inn i eit tre.
 	var target := (position + step).clamp(screen_rect.position + MARGIN, screen_rect.end - MARGIN)

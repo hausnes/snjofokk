@@ -16,11 +16,13 @@ func _ready() -> void:
 		_checked_arguments = true
 		if "--boss" in OS.get_cmdline_user_args():
 			# Scena er midt i å bli lasta, så bytet må vente til etterpå.
-			_start.call_deferred(true)
+			_start.call_deferred(1, true)
 			return
 
-	$Buttons/Start.pressed.connect(_start.bind(false))
-	$Buttons/Practice.pressed.connect(_start.bind(true))
+	$Buttons/Start.pressed.connect(_start.bind(1, false))
+	$Buttons/Level2.pressed.connect(_start.bind(2, false))
+	$Buttons/Practice.pressed.connect(_start.bind(1, true))
+	$Buttons/Practice2.pressed.connect(_start.bind(2, true))
 	$Buttons/Music.pressed.connect(_toggle.bind("Music"))
 	$Buttons/Effects.pressed.connect(_toggle.bind("Effects"))
 	$Buttons/Quit.pressed.connect(get_tree().quit)
@@ -39,8 +41,10 @@ func _process(_delta: float) -> void:
 	_nisse.frame = 1 + int(Time.get_ticks_msec() / 160.0) % 2
 
 
-func _start(practice_boss: bool) -> void:
+func _start(level_number: int, practice_boss: bool) -> void:
 	Sound.play("menu_select")
+	Main.level_number = level_number
+	Main.carried = {}
 	Main.practice_boss = practice_boss
 	get_tree().change_scene_to_file(GAME_SCENE)
 

@@ -12,6 +12,8 @@ signal defeated(points: int)
 
 var target: Player  # den fienden jaktar på, sett av main.gd
 
+var belt_push := Vector2.ZERO  # sett av samlebandet fienden står på
+
 var _walk_time := 0.0
 var _defeated := false
 
@@ -31,7 +33,8 @@ func _act(_delta: float) -> void:
 ## Gå nedover, og sidelengs mot nissen.
 func _walk_towards_target(speed: float, delta: float) -> void:
 	var side := clampf((target.global_position.x - global_position.x) / 20.0, -1.0, 1.0)
-	velocity = Vector2(side, 0.7) * speed
+	velocity = Vector2(side, 0.7) * speed + belt_push
+	belt_push = Vector2.ZERO
 	move_and_slide()
 	_walk_time += delta
 	_sprite.frame = 1 + int(_walk_time * 6.0) % 2
