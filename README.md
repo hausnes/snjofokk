@@ -183,6 +183,14 @@ Nissen er teikna av to `AnimatedSprite2D`-nodar i `scenes/figure.tscn`: **bein**
 
 Klikk på `Body` i `figure.tscn` for å sjå animasjonane i **SpriteFrames**-panelet. Dei er laga av `tools/lag_nisse.py`, der kvar stilling er nokre tal for hender, føter og lue. Endringar du gjer i panelet, blir overskrivne neste gong du køyrer skriptet.
 
+### Reaksjonar hos fiendane
+Biletet skal fortelje kva som skjer:
+
+- **Reklameseljaren** løftar lappen 0,4 sekund før han kastar.
+- **Direktør Rabatt** skrik når han blir treft, og blir meir pjusk for kvar tredel av helsa han mistar. Biletarket er ein tabell: kolonnen er andletet, og rada er slitasjen (`frame_coords` i `director.gd`).
+- **Overpakkaren** knip auga saman ved treff og får sprekker under halv helse.
+- Begge bossane ryk når dei har om lag ein tredel att (`scenes/smoke.tscn`).
+
 ### Partiklar og fotspor
 `scenes/splash.tscn` er snøspruten: ein `CPUParticles2D` som sender ut alle partiklane på likt og så slettar seg sjølv. Farge og retning kjem frå det som trefte.
 
@@ -243,6 +251,7 @@ godot --headless --fixed-fps 60 --script tests/test_level2.gd
 godot --headless --fixed-fps 60 --script tests/test_figure.gd
 godot --headless --fixed-fps 60 --script tests/test_highscores.gd
 godot --headless --fixed-fps 60 --script tests/test_effects.gd
+godot --headless --fixed-fps 60 --script tests/test_reactions.gd
 python3 tools/lag_grafikk.py                           # krev Pillow
 python3 tools/lag_nisse.py                             # krev Pillow
 python3 tools/lag_lyd.py

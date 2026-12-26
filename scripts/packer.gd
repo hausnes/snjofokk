@@ -23,7 +23,8 @@ var _warned: Array[int] = []  # stripene der det snart dett gåver
 @onready var _hatch: Node2D = $Hatch
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	super(delta)
 	_sprite.offset.x = randi_range(-1, 1) if _shaking else 0
 
 
@@ -54,6 +55,10 @@ func _reposition(angry: bool) -> void:
 
 func _show_open(value: bool) -> void:
 	$Hatch/Sprite2D.frame = 1 if value else 0
+
+
+func _update_look() -> void:
+	_sprite.frame = 1 if _is_hurting() else 2 if _is_angry() else 0
 
 
 func _on_angry() -> void:

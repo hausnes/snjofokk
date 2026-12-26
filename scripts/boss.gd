@@ -20,6 +20,8 @@ signal gone  # heilt ferdig
 @export var points := 5000
 @export var burst_area := Vector2(26, 20)  # kor vidt eksplosjonane spreier seg
 
+const HURT_TIME := 0.18
+const SMOKE_RATIO := 0.35  # han byrjar å ryke under denne delen av helsa
 const HOME_Y := 66.0  # avstand frå toppen av skjermen
 
 var arena: Rect2  # skjermen i verdskoordinatar, sett av main.gd
@@ -29,6 +31,7 @@ var _health := 0
 var _open := false
 var _shaking := false
 var _defeated := false
+var _hurt_left := 0.0  # så lenge skal han vise at han vart treft
 var _tween: Tween
 
 
@@ -53,6 +56,25 @@ func _show_open(_value: bool) -> void:
 
 func _on_angry() -> void:
 	pass
+
+
+## Vel bilete ut frå tilstanden. Kalla i kvart steg.
+func _update_look() -> void:
+	pass
+
+
+func _physics_process(delta: float) -> void:
+	_hurt_left = maxf(_hurt_left - delta, 0.0)
+	_update_look()
+
+
+## Sann rett etter eit treff, og heile vegen når han går i lufta.
+func _is_hurting() -> bool:
+	return _hurt_left > 0.0 or _defeated
+
+
+func _health_ratio() -> float:
+	return float(_health) / max_health
 
 
 # --- Gangen i kampen ---
@@ -96,7 +118,10 @@ func take_hit(damage := 1) -> void:
 		return
 	Sound.play("boss_hit")
 	_health = maxi(_health - damage, 0)
-	health_changed.emit(float(_health) / max_health)
+	_hurt_left = HURT_TIME
+	health_changed.emit(_health_ratio())
+	if _health_ratio() <= SMOKE_RATIO:
+		_start_smoke()
 	# Verdiar over 1 gjer biletet lysare enn originalen.
 	modulate = Color(1.8, 1.8, 1.8)
 	create_tween().tween_property(self, "modulate", Color.WHITE, 0.1)
@@ -121,6 +146,12 @@ func _die() -> void:
 	tween.tween_callback(func() -> void:
 		gone.emit()
 		queue_free())
+
+
+func _start_smoke() -> void:
+	for child in get_children():
+		if child.is_in_group("smoke"):
+			child.emitting = true
 
 
 # --- Hjelparar ---

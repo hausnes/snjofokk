@@ -255,40 +255,145 @@ def make_logs() -> Image.Image:
     return add_outline(image)
 
 
+def pad_frames(sheet: Image.Image, count: int) -> Image.Image:
+    """Legg éin tom piksel på kvar side av bileta i eit ark, så dei ikkje lek inn i kvarandre."""
+    width = sheet.width // count
+    padded = Image.new("RGBA", ((width + 2) * count, sheet.height))
+    for index in range(count):
+        frame = sheet.crop((index * width, 0, (index + 1) * width, sheet.height))
+        padded.paste(frame, (index * (width + 2) + 1, 0))
+    return padded
+
+
+def make_seller() -> Image.Image:
+    """Reklameseljaren: tre bilete for gåing, så eitt med lappen løfta og eitt for kastet.
+
+    Kvart bilete er 24 pikslar breitt med tom kant på sidene. Utan kanten kan ei
+    stripe av nabobiletet kome med når figuren står på ein halv piksel.
+    """
+    width, left = 24, 4
+    sheet = Image.new("RGBA", (width * 5, 20))
+    for index in range(3):
+        sheet.paste(draw(SELLER + LEGS[index]), (index * width + left, 0))
+    for index, (hand, flyer) in enumerate((((19, 6), True), ((20, 15), False)), start=3):
+        frame = Image.new("RGBA", (width, 20))
+        frame.paste(draw(SELLER + LEGS[0]), (left, 0))
+        pen = ImageDraw.Draw(frame)
+        pen.rectangle((17, 10, 19, 14), fill=(0, 0, 0, 0))  # fjern den hengande armen
+        arm = Image.new("RGBA", frame.size)
+        arm_pen = ImageDraw.Draw(arm)
+        arm_pen.line((16, 11, *hand), fill=PALETTE["p"], width=2)
+        arm_pen.rectangle((hand[0] - 1, hand[1] - 1, hand[0], hand[1]), fill=PALETTE["h"])
+        frame.alpha_composite(add_outline(arm))
+        if flyer:
+            pen.rectangle((16, 0, 21, 5), fill=PALETTE["y"], outline=PALETTE["k"])
+            pen.line((18, 2, 19, 3), fill=PALETTE["o"])
+        sheet.paste(frame, (index * width, 0))
+    return sheet
+
+
+def draw_director(pen, wear: int, hurt: bool) -> None:
+    """Direktøren sjølv. wear går frå 0 (velstelt) til 2 (heilt pjusk)."""
+    pen.rounded_rectangle((18, 17, 45, 30), 4, fill=(40, 128, 132, 255))  # dress
+    tie_end = 32 if wear < 2 else 38
+    pen.polygon(((29, 18), (34, 18), (tie_end, 28)), fill=PALETTE["y"])
+    pen.rounded_rectangle((24, 5, 39, 19), 4, fill=PALETTE["h"])
+    # Håret er rett til vêrs fyrst, og sprikjer meir og meir.
+    bends = ((0, 0, 0, 0, 0), (-3, 2, -1, 3, 1), (-5, 4, -4, 5, 3))[wear]
+    heights = ((1, 1, 1, 1, 1), (2, 0, 3, 1, 2), (4, 1, 5, 0, 4))[wear]
+    for x, bend, height in zip(range(23, 41, 4), bends, heights):
+        pen.polygon(((x, 7), (x + 3, 7), (x + 1 + bend, height)), fill=PALETTE["w"])
+    if wear == 2:  # brillene heng, og det eine auget er synleg
+        pen.rectangle((25, 10, 30, 13), fill=PALETTE["k"])
+        pen.rectangle((33, 9, 37, 12), fill=PALETTE["w"])
+        pen.rectangle((34, 10, 35, 11), fill=PALETTE["k"])
+        pen.line((25, 10, 38, 7), fill=PALETTE["k"])
+    else:
+        pen.rectangle((25, 9, 30, 12), fill=PALETTE["k"])
+        pen.rectangle((33, 9, 38, 12), fill=PALETTE["k"])
+        pen.line((25, 9, 38, 9), fill=PALETTE["k"])
+    if wear >= 1:
+        pen.line((34, 9, 37, 12), fill=PALETTE["i"])  # sprekk i glaset
+        pen.line((25, 15, 28, 15), fill=PALETTE["w"])  # plaster
+        pen.point((26, 14), fill=PALETTE["w"])
+        pen.point((27, 16), fill=PALETTE["w"])
+    if hurt:  # skrik med tenner
+        pen.ellipse((28, 13, 35, 19), fill=PALETTE["d"])
+        pen.line((30, 14, 33, 14), fill=PALETTE["w"])
+        pen.line((24, 7, 29, 9), fill=PALETTE["k"])
+        pen.line((39, 7, 34, 9), fill=PALETTE["k"])
+    elif wear == 2:
+        pen.line((28, 17, 30, 16), fill=PALETTE["d"])
+        pen.line((31, 16, 35, 17), fill=PALETTE["d"])
+    else:
+        pen.line((28, 16, 35, 16), fill=PALETTE["d"])
+
+
 def make_boss() -> Image.Image:
-    """Direktør Rabatt i pansra handlevogn. Bilete 0: lokket att, bilete 1: ope."""
+    """Direktør Rabatt. Kolonnar: lokket att, ope, treft. Rader: kor pjusk han er."""
     steel, dark, light = (150, 164, 184, 255), (92, 104, 130, 255), (206, 218, 232, 255)
-    sheet = Image.new("RGBA", (128, 56))
-    for index in range(2):
-        image = Image.new("RGBA", (64, 56))
-        pen = ImageDraw.Draw(image)
-        if index == 1:  # direktøren stikk opp
-            pen.rounded_rectangle((18, 17, 45, 30), 4, fill=(40, 128, 132, 255))  # dress
-            pen.polygon(((29, 18), (34, 18), (32, 28)), fill=PALETTE["y"])  # slips
-            pen.rounded_rectangle((24, 5, 39, 19), 4, fill=PALETTE["h"])
-            for x in range(23, 41, 4):  # piggete hår
-                pen.polygon(((x, 7), (x + 3, 7), (x + 1, 1)), fill=PALETTE["w"])
-            pen.rectangle((25, 9, 30, 12), fill=PALETTE["k"])  # solbriller
-            pen.rectangle((33, 9, 38, 12), fill=PALETTE["k"])
-            pen.line((25, 9, 38, 9), fill=PALETTE["k"])
-            pen.line((28, 16, 35, 16), fill=PALETTE["d"])
-        else:  # stålkuppel
-            pen.pieslice((13, 8, 50, 44), 180, 360, fill=steel)
-            pen.arc((17, 11, 46, 40), 190, 250, fill=light, width=2)
-            pen.rectangle((29, 5, 34, 8), fill=dark)
-        for x in (3, 49):  # belte
-            pen.rounded_rectangle((x, 28, x + 11, 53), 3, fill=(58, 54, 78, 255))
-            for y in range(31, 52, 4):
-                pen.line((x + 2, y, x + 9, y), fill=dark)
-        pen.rectangle((10, 26, 53, 47), fill=steel)  # korga
-        for x in range(13, 53, 4):
-            pen.line((x, 28, x, 46), fill=dark)
-        pen.line((10, 26, 53, 26), fill=light)
-        pen.rectangle((20, 30, 43, 45), fill=PALETTE["o"])  # prosentskilt
-        pen.line((27, 42, 36, 33), fill=PALETTE["w"], width=2)
-        pen.rectangle((25, 33, 28, 36), fill=PALETTE["w"])
-        pen.rectangle((35, 39, 38, 42), fill=PALETTE["w"])
-        sheet.paste(add_outline(image), (index * 64, 0))
+    sheet = Image.new("RGBA", (64 * 3, 56 * 3))
+    for wear in range(3):
+        for column in range(3):
+            image = Image.new("RGBA", (64, 56))
+            pen = ImageDraw.Draw(image)
+            if column > 0:
+                draw_director(pen, wear, column == 2)
+            else:  # stålkuppel
+                pen.pieslice((13, 8, 50, 44), 180, 360, fill=steel)
+                pen.arc((17, 11, 46, 40), 190, 250, fill=light, width=2)
+                pen.rectangle((29, 5, 34, 8), fill=dark)
+                if wear >= 1:  # bulk
+                    pen.ellipse((36, 14, 43, 20), fill=dark)
+                    pen.arc((36, 14, 43, 20), 20, 160, fill=light)
+                if wear == 2:  # lappa med teip
+                    pen.line((20, 15, 27, 22), fill=PALETTE["y"], width=2)
+                    pen.line((27, 15, 20, 22), fill=PALETTE["y"], width=2)
+            for x in (3, 49):  # belte
+                pen.rounded_rectangle((x, 28, x + 11, 53), 3, fill=(58, 54, 78, 255))
+                for y in range(31, 52, 4):
+                    pen.line((x + 2, y, x + 9, y), fill=dark)
+            pen.rectangle((10, 26, 53, 47), fill=steel)  # korga
+            for x in range(13, 53, 4):
+                pen.line((x, 28, x, 46), fill=dark)
+            pen.line((10, 26, 53, 26), fill=light)
+            pen.rectangle((20, 30, 43, 45), fill=PALETTE["o"])  # prosentskilt
+            pen.line((27, 42, 36, 33), fill=PALETTE["w"], width=2)
+            pen.rectangle((25, 33, 28, 36), fill=PALETTE["w"])
+            pen.rectangle((35, 39, 38, 42), fill=PALETTE["w"])
+            if wear >= 1:  # sprekk i skiltet
+                pen.line((40, 30, 37, 35, 41, 38), fill=PALETTE["k"])
+            if wear == 2:  # hol i korga og eit hjørne som manglar
+                pen.rectangle((12, 36, 17, 42), fill=PALETTE["k"])
+                pen.polygon(((20, 45), (20, 39), (26, 45)), fill=steel)
+            sheet.paste(add_outline(image), (column * 64, wear * 56))
+    return sheet
+
+
+def make_packer_faces() -> Image.Image:
+    """Overpakkaren i tre bilete: heil, treft og skadd."""
+    whole = make_packer()
+    sheet = Image.new("RGBA", (whole.width, whole.height * 3))
+    sheet.paste(whole, (0, 0))
+
+    hurt = whole.copy()
+    pen = ImageDraw.Draw(hurt)
+    for x in (78, 114):  # auge som knip seg saman
+        pen.rectangle((x, 24, x + 15, 32), fill=PALETTE["k"])
+        pen.line((x + 3, 25, x + 12, 31), fill=PALETTE["r"], width=2)
+        pen.line((x + 12, 25, x + 3, 31), fill=PALETTE["r"], width=2)
+    sheet.paste(hurt, (0, whole.height))
+
+    broken = whole.copy()
+    pen = ImageDraw.Draw(broken)
+    pen.rectangle((118, 27, 125, 30), fill=(60, 58, 84, 255))  # eine lampa er sløkt
+    for points in (((60, 11), (66, 20), (61, 27), (68, 36)), ((150, 38), (144, 30), (149, 22))):
+        pen.line(points, fill=PALETTE["k"])  # sprekker
+    pen.rectangle((20, 33, 34, 38), fill=PALETTE["y"])  # teip
+    pen.line((22, 35, 32, 35), fill=PALETTE["w"])
+    pen.rectangle((158, 11, 166, 17), fill=(46, 48, 74, 255))  # laus plate
+    pen.point(((160, 13), (164, 15)), fill=PALETTE["y"])
+    sheet.paste(broken, (0, whole.height * 2))
     return sheet
 
 
@@ -630,7 +735,7 @@ Z ###/..#/.#./#../###
 
 if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
-    make_walker(SELLER).save(ASSETS / "seller.png")
+    make_seller().save(ASSETS / "seller.png")
     make_tree().save(ASSETS / "tree.png")
     make_logs().save(ASSETS / "logs.png")
     draw(FLYER).save(ASSETS / "flyer.png")
@@ -640,15 +745,15 @@ if __name__ == "__main__":
     make_marker().save(ASSETS / "marker.png")
     make_blast().save(ASSETS / "blast.png")
     make_walker(ROBOT).save(ASSETS / "robot.png")
-    make_icons().save(ASSETS / "pickups.png")
+    pad_frames(make_icons(), len(ICONS)).save(ASSETS / "pickups.png")
     make_drone().save(ASSETS / "drone.png")
     make_shadow().save(ASSETS / "shadow.png")
     make_kicksled().save(ASSETS / "kicksled.png")
     make_font()
     for name, make in {
         "floor": make_floor, "shelf": make_shelf, "boxes": make_boxes, "belt": make_belt,
-        "tape_roll": make_tape_roll, "scanner": make_scanner, "packer": make_packer,
-        "hatch": make_hatch, "gift": make_gift,
+        "tape_roll": lambda: pad_frames(make_tape_roll(), 4), "scanner": make_scanner, "packer": make_packer_faces,
+        "hatch": lambda: pad_frames(make_hatch(), 2), "gift": make_gift,
     }.items():
         make().save(ASSETS / f"{name}.png")
     draw(SNOWBALL).save(ASSETS / "snowball.png")

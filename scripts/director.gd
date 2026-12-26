@@ -13,7 +13,8 @@ const SMASH_DISTANCE := 34.0
 @onready var _sprite: Sprite2D = $Sprite2D
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	super(delta)
 	_sprite.offset.x = randi_range(-1, 1) if _shaking else 0
 	# Vedstablar i vegen for stormløpet blir knuste.
 	for obstacle: Node2D in get_tree().get_nodes_in_group("breakable"):
@@ -30,8 +31,11 @@ func _reposition(angry: bool) -> void:
 	await _move_to(Vector2(x, arena.position.y + HOME_Y), 0.6 if angry else 0.9)
 
 
-func _show_open(value: bool) -> void:
-	_sprite.frame = 1 if value else 0
+## Kolonnen i biletarket er andletet, og rada er kor pjusk han er.
+func _update_look() -> void:
+	var column := 2 if _is_hurting() else 1 if _open else 0
+	var wear := 0 if _health_ratio() > 0.66 else 1 if _health_ratio() > 0.33 else 2
+	_sprite.frame_coords = Vector2i(column, wear)
 
 
 func _on_angry() -> void:
