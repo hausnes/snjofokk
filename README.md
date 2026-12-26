@@ -94,6 +94,7 @@ Under halv helse snur han samlebanda heile tida og set opp farten på dei.
 | `scripts/` | GDScript: korleis nodane oppfører seg |
 | `assets/` | Bilete, font og lyd |
 | `tools/lag_grafikk.py` | Teiknar bileta frå tekstrutenett |
+| `tools/lag_nisse.py` | Teiknar nissen og alle animasjonane hans |
 | `tools/lag_lyd.py` | Lagar lydeffektar og musikk frå bølgjeformer |
 | `tests/` | Automatiske testar utan vindauge |
 | `project.godot` | Innstillingar, oppløysing og tastar |
@@ -110,7 +111,7 @@ Main (Node2D)
 ├── Ground (TextureRect)           snøen
 ├── World (Node2D)                 alt som står på bakken
 │   ├── Player (CharacterBody2D)   nissen, ei eiga scene
-│   │   ├── Sprite2D               biletet
+│   │   ├── Figure (Node2D)        biletet: bein og overkropp kvar for seg
 │   │   ├── CollisionShape2D       det som støyter mot hindringar
 │   │   └── Hurtbox (Area2D)       det som kan bli treft
 │   └── ...                        tre, vedstablar og fiendar kjem til undervegs
@@ -163,6 +164,21 @@ Robotnissen er ei **tilstandsmaskin**: Han er alltid i éin av tilstandane gå, 
 ### Strålar og eiga teikning
 `laser.gd` spør fysikkmotoren kvar strålen treffer (`intersect_ray`), og teiknar linja sjølv i `_draw()`, omtrent som `canvas` i nettlesaren. `queue_redraw()` ber om ny teikning.
 
+### Animasjonar
+Nissen er teikna av to `AnimatedSprite2D`-nodar i `scenes/figure.tscn`: **bein** og **overkropp**. Difor kan han gå og kaste samtidig. `scripts/figure.gd` avgjer kva som blir spela:
+
+| Hending | Animasjon |
+|---|---|
+| Står eller går | Pustar eller svingar med armane, og dusken følgjer med |
+| Kast | Armen peikar dit ballen flyg. Rett fram byter han arm for kvart kast |
+| Kjempesnøball | Kastar med begge armane over hovudet |
+| Treff | Lua sprett av hovudet |
+| Plukkar opp noko | Hoppar av glede |
+| Tapt | Dett om og sett seg med lua på snei |
+| Slår ein boss | Dansar halling |
+
+Klikk på `Body` i `figure.tscn` for å sjå animasjonane i **SpriteFrames**-panelet. Dei er laga av `tools/lag_nisse.py`, der kvar stilling er nokre tal for hender, føter og lue. Endringar du gjer i panelet, blir overskrivne neste gong du køyrer skriptet.
+
 ### Autoload og lyd
 `scripts/sound.gd` er ein **autoload**: ein node som lever gjennom heile spelet, også når scenene blir bytte. Difor kan alle skript skrive `Sound.play("hit")`, og musikken hakkar ikkje. Lista over autoloads ligg i **Project Settings > Globals**.
 
@@ -204,7 +220,9 @@ godot --headless --fixed-fps 60 --script tests/test_boss.gd
 godot --headless --fixed-fps 60 --script tests/test_menu.gd
 godot --headless --fixed-fps 60 --script tests/test_upgrades.gd
 godot --headless --fixed-fps 60 --script tests/test_level2.gd
+godot --headless --fixed-fps 60 --script tests/test_figure.gd
 python3 tools/lag_grafikk.py                           # krev Pillow
+python3 tools/lag_nisse.py                             # krev Pillow
 python3 tools/lag_lyd.py
 ```
 

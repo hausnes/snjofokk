@@ -36,6 +36,7 @@ const TILE := 16
 const GROUND_TILE := 64
 const SCREEN := Vector2(224, 256)
 const START_Y := 208.0
+const DANCE_SPOT := Vector2(112, 216)  # på skjermen, under sluttmeldinga
 const BOSS_SHARDS := 8  # isbitar frå kvar eksplosjon
 const DRONE_SHARDS := 4
 
@@ -178,6 +179,7 @@ func spawn(symbol: String, at: Vector2) -> Node2D:
 
 func _on_pickup_collected(kind: Pickup.Kind) -> void:
 	Sound.play("pickup")
+	_player.cheer()
 	match kind:  # som match i Python
 		Pickup.Kind.SOCKS:
 			_player.sock_level = mini(_player.sock_level + 1, Player.MAX_LEVEL)
@@ -219,7 +221,8 @@ func _on_player_died() -> void:
 		_player.lose_upgrades()
 		_player.respawn(_find_free_spot())
 		return
-	get_tree().paused = true  # alt stoppar, bortsett frå Hud
+	_player.collapse()
+	get_tree().paused = true  # alt stoppar, bortsett frå Hud og nissen som sett seg
 	Sound.stop_music()
 	Sound.play("game_over")
 	_hud.show_message("SPELET ER SLUTT")
@@ -329,8 +332,10 @@ func _on_boss_defeated(points: int) -> void:
 
 
 func _on_boss_gone() -> void:
-	get_tree().paused = true
 	Sound.play("win")
+	# await gir slepp på resten av spelet medan nissen dansar.
+	await _player.celebrate(_camera.position + DANCE_SPOT)
+	get_tree().paused = true
 	_won = true
 	if practice_boss:
 		_hud.show_message("BOSSEN ER SLÅTT!", "KAST RETT FRAM FOR Å ØVE MEIR")

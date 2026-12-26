@@ -31,25 +31,7 @@ PALETTE = {
     "u": (92, 104, 130, 255),   # mørkt stål
 }
 
-# Nissen sett bakfrå, for han går oppover skjermen.
-BODY = """
-.......kk.......
-......kyyk......
-......kyyk......
-.....krrdk......
-.....krrrdk.....
-....krrrrdk.....
-....krrrrrdk....
-...krrrrrrddk...
-...kyyyyyyyyk...
-..kkggggggggkk..
-.kggggggggggssk.
-.kgkygygygygksk.
-.kgkgygygygskgk.
-.kmkggggggsskmk.
-.kmkggggggsskmk.
-..kkbbbbbbbbkk..
-"""
+# Beina til fiendane som går.
 LEGS = [
     # ståande
     """
@@ -511,20 +493,6 @@ def make_gift() -> Image.Image:
     return add_outline(image)
 
 
-def make_app_icon() -> Image.Image:
-    """Appikonet: nissen og ein snøball på nattehimmel, skalert opp til 1024."""
-    image = Image.new("RGBA", (32, 32))
-    pen = ImageDraw.Draw(image)
-    pen.rounded_rectangle((1, 1, 30, 30), 6, fill=(40, 46, 92, 255))
-    pen.rectangle((1, 24, 30, 25), fill=PALETTE["w"])
-    pen.rounded_rectangle((1, 24, 30, 30), 6, fill=PALETTE["w"])
-    for x, y in ((5, 6), (24, 15), (4, 17), (14, 4), (27, 21)):
-        pen.point((x, y), fill=PALETTE["w"])
-    image.alpha_composite(draw(BODY + LEGS[0]), (6, 8))
-    image.alpha_composite(draw(SNOWBALL), (20, 5))
-    return image.resize((1024, 1024), Image.Resampling.NEAREST)
-
-
 def make_giant_snowball() -> Image.Image:
     image = Image.new("RGBA", (26, 26))
     pen = ImageDraw.Draw(image)
@@ -662,7 +630,6 @@ Z ###/..#/.#./#../###
 
 if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
-    make_walker(BODY).save(ASSETS / "player.png")
     make_walker(SELLER).save(ASSETS / "seller.png")
     make_tree().save(ASSETS / "tree.png")
     make_logs().save(ASSETS / "logs.png")
@@ -684,7 +651,6 @@ if __name__ == "__main__":
         "hatch": make_hatch, "gift": make_gift,
     }.items():
         make().save(ASSETS / f"{name}.png")
-    make_app_icon().save(ASSETS / "icon.png")
     draw(SNOWBALL).save(ASSETS / "snowball.png")
     make_snow().save(ASSETS / "snow.png")
     print("Lagra grafikk i", ASSETS)

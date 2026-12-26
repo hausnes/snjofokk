@@ -4,7 +4,7 @@
 [ext_resource type="FontFile" path="res://assets/font.fnt" id="2"]
 [ext_resource type="Texture2D" path="res://assets/snow.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/tree.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/player.png" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/figure.tscn" id="5"]
 [ext_resource type="Texture2D" path="res://assets/snowball.png" id="6"]
 [ext_resource type="Script" path="res://scripts/pixel_button.gd" id="7"]
 
@@ -63,10 +63,8 @@ modulate = Color(0.62, 0.68, 0.9, 1)
 position = Vector2(164, 248)
 texture = ExtResource("4")
 
-[node name="Nisse" type="Sprite2D" parent="."]
+[node name="Nisse" parent="." instance=ExtResource("5")]
 position = Vector2(112, 230)
-texture = ExtResource("5")
-hframes = 3
 
 [node name="Snowfall" type="CPUParticles2D" parent="."]
 position = Vector2(112, -6)

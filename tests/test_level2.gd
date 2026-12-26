@@ -124,7 +124,7 @@ func _run() -> void:
 	while not boss._open:
 		await physics_frame
 	boss.hit_hatch(99)
-	await _wait(250)
+	await _wait(460)
 	_check(paused and get_nodes_in_group("tape_rolls").is_empty(), "siger ryddar opp")
 
 	# Frå brett 1 til 2 med poeng og utstyr.
@@ -136,6 +136,7 @@ func _run() -> void:
 	main._player.sock_level = 2
 	main._player.giants = 3
 	main._on_boss_gone()
+	await _wait(300)
 	_check(main.get_node("Hud/Message/Title").text == "BRETT 1 KLART!", "melding mellom bretta")
 	main._restart()
 	await _wait(5)
@@ -143,6 +144,7 @@ func _run() -> void:
 	_check(main.level_number == 2 and main.score == 4200 and main.lives == 5
 		and main._player.sock_level == 2 and main._player.giants == 3, "poeng og utstyr følgjer med")
 	main._on_boss_gone()
+	await _wait(300)
 	_check(main.get_node("Hud/Message/Title").text == "JULA ER REDDA!", "slutten etter brett 2")
 	main._restart()
 	await _wait(5)

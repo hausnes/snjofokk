@@ -8,7 +8,6 @@ const GAME_SCENE := "res://scenes/main.tscn"
 static var _checked_arguments := false
 
 @onready var _cursor: Sprite2D = $Cursor
-@onready var _nisse: Sprite2D = $Nisse
 
 
 func _ready() -> void:
@@ -30,6 +29,7 @@ func _ready() -> void:
 	_update_labels()
 
 	$Buttons/Start.grab_focus()
+	$Nisse.walk(true)
 	Sound.play_music("menu")
 
 
@@ -38,7 +38,6 @@ func _process(_delta: float) -> void:
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused:
 		_cursor.position = focused.global_position + Vector2(-10, focused.size.y / 2.0)
-	_nisse.frame = 1 + int(Time.get_ticks_msec() / 160.0) % 2
 
 
 func _start(level_number: int, practice_boss: bool) -> void:

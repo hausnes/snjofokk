@@ -96,7 +96,7 @@ func _run() -> void:
 	_check(main.score == score + boss.points, "bosspoeng éin gong")
 	await _wait(5)
 	var lives: int = main.lives
-	await _wait(200)
+	await _wait(420)
 	_check(main.lives == lives, "nissen er trygg etter sigeren")
 	_check(paused and main.get_node("Hud/Message").visible, "sigersmelding")
 
