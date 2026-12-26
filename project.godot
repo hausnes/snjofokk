@@ -19,6 +19,7 @@ config/icon="res://assets/icon.png"
 
 Sound="*res://scripts/sound.gd"
 Device="*res://scripts/device.gd"
+Online="*res://scripts/online.gd"
 
 [display]
 

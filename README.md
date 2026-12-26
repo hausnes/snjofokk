@@ -44,6 +44,24 @@ Hald inne for å kaste fleire. Trykk knappane omtrent samtidig (innan 0,08 sekun
 - Ved enden av brettet stoppar skjermen, og Direktør Rabatt kjem.
 - Du har tre liv, og er usårbar i to sekund etter eit treff.
 
+### Global rekordliste
+`scripts/online.gd` er ein autoload som snakkar med Firestore (Firebase) gjennom vanlege HTTPS-kall. Viktige val:
+
+- **Spelet ventar aldri på nettet.** `submit()` og `refresh()` kjem attende med ein gong, og signalet `changed` seier frå når lista er klar.
+- **Ingen rekord går tapt utan nett.** Han ligg i `user://pending_scores.json` og blir send neste gong.
+- **Ingen doble rekordar.** Spelet lagar id-en sjølv, så same rekord trygt kan sendast to gonger.
+- **Reglane bur på tenaren**, i `firestore.rules`. Alle kan lese og leggje til, men ingen kan endre eller slette.
+- **Testane rører aldri den ekte lista.** Dei brukar ein falsk tenar i `tests/test_online.gd`.
+
+Berre initialar, poeng, brett og tidspunkt blir lagra. Lista stoppar umoglege poengsummar, men ikkje ein som med vilje sender ein falsk, mogleg poengsum. Slike rader slettar du i konsollen.
+
+Oppsett, éin gong:
+
+1. Lag eit nytt prosjekt på [console.firebase.google.com](https://console.firebase.google.com). Google Analytics trengst ikkje.
+2. Opne **Firestore Database** og lag ein database i **production mode**, med namnet `(default)`. Vel ein stad i Europa. Han kan ikkje endrast seinare.
+3. Lim inn innhaldet i `firestore.rules` under **Rules**, og trykk **Publish**.
+4. Legg til ein nettapp (`</>`) under **Project settings**. Kopier `projectId` og `apiKey` til `PROJECT_ID` og `API_KEY` øvst i `scripts/online.gd`.
+
 ### Rekordliste
 
 Dei åtte beste resultata blir lagra med tre initialar. Pil opp og ned byter bokstav (hald inne for å bla fort), og kast rett fram går til neste. Pil til venstre eller Esc går attende. Øving på bossane tel ikkje.
@@ -262,6 +280,7 @@ godot --headless --fixed-fps 60 --script tests/test_highscores.gd
 godot --headless --fixed-fps 60 --script tests/test_effects.gd
 godot --headless --fixed-fps 60 --script tests/test_reactions.gd
 godot --headless --fixed-fps 60 --script tests/test_gamepad.gd
+godot --headless --fixed-fps 60 --script tests/test_online.gd
 python3 tools/lag_grafikk.py                           # krev Pillow
 python3 tools/lag_nisse.py                             # krev Pillow
 python3 tools/lag_lyd.py

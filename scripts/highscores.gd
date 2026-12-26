@@ -1,6 +1,5 @@
 class_name Highscores
-## Rekordlista. All lagring skjer her, så ho kan bytast ut med ein nettstad
-## seinare utan å røre resten av spelet.
+## Rekordlista på denne maskina. Den globale ligg i online.gd.
 ##
 ## Alt er static: det finst berre éi liste, og ingen treng lage eit objekt.
 ## Fila ligg i user://. I nettlesaren er det lagringsplassen til nettlesaren.

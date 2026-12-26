@@ -109,7 +109,7 @@ func show_result(title: String, hint: String, score: int, level: int) -> void:
 		return
 	_highscores.ask(title, score, level)
 	var rank: int = await _highscores.entered  # ventar på signalet
-	_highscores.show_list(hint + "\nESC ELLER START FOR MENY", rank)
+	_highscores.show_list(hint + "\nESC ELLER START FOR MENY", rank, false)
 	_ended = true
 	_wait_left = RESTART_DELAY
 
