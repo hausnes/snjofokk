@@ -225,7 +225,7 @@ func _on_player_died() -> void:
 	get_tree().paused = true  # alt stoppar, bortsett frå Hud og nissen som sett seg
 	Sound.stop_music()
 	Sound.play("game_over")
-	_hud.show_message("SPELET ER SLUTT")
+	_show_result("SPELET ER SLUTT", "KAST RETT FRAM FOR NYTT FORSØK")
 
 
 ## Finn ein stad utan tre, så nissen ikkje kjem att inni ei hindring.
@@ -342,7 +342,15 @@ func _on_boss_gone() -> void:
 	elif LEVELS.has(level_number + 1):
 		_hud.show_message("BRETT %d KLART!" % level_number, "KAST RETT FRAM FOR NESTE BRETT")
 	else:
-		_hud.show_message("JULA ER REDDA!", "KAST RETT FRAM FOR NYTT SPEL")
+		_show_result("JULA ER REDDA!", "KAST RETT FRAM FOR NYTT SPEL")
+
+
+## Øving på bossen tel ikkje på rekordlista.
+func _show_result(title: String, hint: String) -> void:
+	if practice_boss or start_at_boss:
+		_hud.show_message(title, hint)
+	else:
+		_hud.show_result(title, hint, score, level_number)
 
 
 ## Hjelparar frå bossen gir ikkje poeng, elles kunne ein samle i det uendelege.

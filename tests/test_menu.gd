@@ -36,7 +36,7 @@ func _run() -> void:
 	_check(sound._music.stream == sound._songs["menu"], "menymusikk")
 
 	# Slå musikken av og på att, så innstillingane til brukaren er uendra.
-	for i in 4:
+	for i in 5:
 		await _tap(KEY_DOWN)
 	var before: bool = sound.is_enabled("Music")
 	await _tap(KEY_ENTER)
@@ -44,7 +44,7 @@ func _run() -> void:
 	await _tap(KEY_ENTER)
 	_check(sound.is_enabled("Music") == before, "musikkvalet er sett attende")
 
-	for i in 4:
+	for i in 5:
 		await _tap(KEY_UP)
 	await _tap(KEY_X)
 	_check(current_scene.name == "Main" and current_scene._boss == null, "X startar nytt spel")

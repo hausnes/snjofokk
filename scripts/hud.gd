@@ -10,12 +10,14 @@ signal menu_requested
 const RESTART_DELAY := 0.6  # så eit siste kast ikkje startar spelet på nytt
 
 var _wait_left := 0.0
+var _ended := false  # sann når spelaren kan velje nytt forsøk eller meny
 var _notice_tween: Tween
 
 @onready var _score: Label = $Score
 @onready var _lives: Label = $Lives
 @onready var _message: Control = $Message
 @onready var _pause: Control = $Pause
+@onready var _highscores: HighscorePanel = $Highscores
 @onready var _notice: Label = $Notice
 @onready var _boss_bar: Control = $BossBar
 @onready var _boss_health: ColorRect = $BossBar/Health
@@ -75,17 +77,30 @@ func show_message(title: String, hint := "KAST RETT FRAM FOR NYTT FORSØK") -> v
 	$Message/Title.text = title
 	$Message/Hint.text = hint
 	_message.show()
+	_ended = true
+	_wait_left = RESTART_DELAY
+
+
+## Slutten på eit spel. Nådde poenga opp på lista, kjem initialane fyrst.
+func show_result(title: String, hint: String, score: int, level: int) -> void:
+	if Highscores.rank_for(score) == -1:
+		show_message(title, hint)
+		return
+	_highscores.ask(title, score, level)
+	var rank: int = await _highscores.entered  # ventar på signalet
+	_highscores.show_list(hint + "\nESC ELLER START FOR MENY", rank)
+	_ended = true
 	_wait_left = RESTART_DELAY
 
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("back"):
-		if _message.visible:
+		if _ended:
 			menu_requested.emit()
-		else:
+		elif not _highscores.visible:  # der går Esc eitt steg attende
 			_set_paused(not _pause.visible)
 		return
-	if not _message.visible:
+	if not _ended:
 		return
 	_wait_left -= delta
 	if _wait_left <= 0.0 and Input.is_action_just_pressed("throw_center"):

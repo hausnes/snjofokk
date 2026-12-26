@@ -143,6 +143,7 @@ func _run() -> void:
 	main = current_scene
 	_check(main.level_number == 2 and main.score == 4200 and main.lives == 5
 		and main._player.sock_level == 2 and main._player.giants == 3, "poeng og utstyr følgjer med")
+	main.score = 0  # utan rekord kjem meldinga rett etter dansen
 	main._on_boss_gone()
 	await _wait(300)
 	_check(main.get_node("Hud/Message/Title").text == "JULA ER REDDA!", "slutten etter brett 2")

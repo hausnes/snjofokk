@@ -7,6 +7,9 @@ const GAME_SCENE := "res://scenes/main.tscn"
 ## static høyrer til skriptet, ikkje noden, så --boss berre gjeld fyrste gong.
 static var _checked_arguments := false
 
+var _panel_wait := 0.0
+
+@onready var _panel: HighscorePanel = $HighscorePanel
 @onready var _cursor: Sprite2D = $Cursor
 
 
@@ -22,6 +25,7 @@ func _ready() -> void:
 	$Buttons/Level2.pressed.connect(_start.bind(2, false))
 	$Buttons/Practice.pressed.connect(_start.bind(1, true))
 	$Buttons/Practice2.pressed.connect(_start.bind(2, true))
+	$Buttons/Highscores.pressed.connect(_show_highscores)
 	$Buttons/Music.pressed.connect(_toggle.bind("Music"))
 	$Buttons/Effects.pressed.connect(_toggle.bind("Effects"))
 	$Buttons/Quit.pressed.connect(get_tree().quit)
@@ -33,7 +37,10 @@ func _ready() -> void:
 	Sound.play_music("menu")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _panel.visible:
+		_close_highscores_on_input(delta)
+		return
 	# Snøballen peikar på den valde knappen.
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused:
@@ -46,6 +53,25 @@ func _start(level_number: int, practice_boss: bool) -> void:
 	Main.carried = {}
 	Main.practice_boss = practice_boss
 	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func _show_highscores() -> void:
+	Sound.play("menu_select")
+	_panel.show_list("KAST ELLER ESC: ATTENDE")
+	_panel_wait = 0.2  # trykket som opna lista, skal ikkje lukke henne
+	$Buttons.hide()  # skjulte knappar tek ikkje imot tastetrykk
+
+
+func _close_highscores_on_input(delta: float) -> void:
+	_panel_wait -= delta
+	if _panel_wait > 0.0:
+		return
+	for action in ["throw_center", "ui_accept", "back"]:
+		if Input.is_action_just_pressed(action):
+			_panel.hide()
+			$Buttons.show()
+			$Buttons/Highscores.grab_focus()
+			return
 
 
 func _toggle(bus: String) -> void:

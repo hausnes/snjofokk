@@ -40,6 +40,10 @@ Hald inne for å kaste fleire. Trykk knappane omtrent samtidig (innan 0,08 sekun
 - Ved enden av brettet stoppar skjermen, og Direktør Rabatt kjem.
 - Du har tre liv, og er usårbar i to sekund etter eit treff.
 
+### Rekordliste
+
+Dei åtte beste resultata blir lagra med tre initialar. Pil opp og ned byter bokstav (hald inne for å bla fort), og kast rett fram går til neste. Pil til venstre eller Esc går attende. Øving på bossane tel ikkje.
+
 ### Fiendar
 
 | Fiende | Treff | Poeng | Oppførsel |
@@ -186,6 +190,17 @@ Musikk og effektar går på kvar sin **bus**, som kanalar på eit miksebord. Val
 
 Musikken er skriven som tekst i `tools/lag_lyd.py`, til dømes `D5:1 F5:1 A5:2` (tone og lengd i åttandedelar). Endre tonane, køyr skriptet, og høyr resultatet.
 
+### Lagring
+`scripts/highscores.gd` lagrar rekordlista som JSON i `user://highscores.json`. `user://` peikar til ulike stader:
+
+| Utgåve | Stad |
+|---|---|
+| Mac | `~/Library/Application Support/Godot/app_userdata/Snjofokk/` |
+| Windows | `%APPDATA%\Godot\app_userdata\Snjofokk\` |
+| Nettlesar | IndexedDB i nettlesaren. Slettar du nettstaddata, forsvinn lista |
+
+Kvar maskin og nettlesar har altså si eiga liste. All lagring går gjennom `entries()` og `add()`, så ei felles liste på nett kan setjast inn der seinare.
+
 ### Byte av scene
 Menyen og spelet er kvar si scene. `change_scene_to_file()` slettar den gamle og lastar den nye. `static var practice_boss` høyrer til klassen og ikkje noden, så verdien overlever bytet.
 
@@ -221,6 +236,7 @@ godot --headless --fixed-fps 60 --script tests/test_menu.gd
 godot --headless --fixed-fps 60 --script tests/test_upgrades.gd
 godot --headless --fixed-fps 60 --script tests/test_level2.gd
 godot --headless --fixed-fps 60 --script tests/test_figure.gd
+godot --headless --fixed-fps 60 --script tests/test_highscores.gd
 python3 tools/lag_grafikk.py                           # krev Pillow
 python3 tools/lag_nisse.py                             # krev Pillow
 python3 tools/lag_lyd.py
