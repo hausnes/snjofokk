@@ -146,6 +146,8 @@ Koden spør etter `throw_left`, ikkje etter Z. Koplingane ligg i **Project > Pro
 ### Handkontroll
 Godot kjenner att dei vanlege kontrollane og gir knappane faste namn etter **plassering**: `JOY_BUTTON_A` er alltid den nedste, sjølv om det står «kryss» på PlayStation og «B» på Nintendo. `scripts/device.gd` er ein autoload som held greie på kva spelaren brukte sist, og omset til rett namn. Signalet `Input.joy_connection_changed` fortel når ein kontroll blir kopla til eller frå.
 
+Vibrasjon går gjennom `Device.rumble("hurt")`. Styrke og lengd for kvar hending står i tabellen `RUMBLES`. Dei fleste kontrollar har to motorar: ein lett som surrar og ein tung som dunkar. Valet i menyen viser seg når ein kontroll er tilkopla.
+
 ### Autoskrolling
 Verda står stille, og **kameraet** flyttar seg oppover. Kameraet flyttar seg berre heile pikslar, elles ville grafikken ha dirra. Kasta er barn av kameraet, så dei har same fart på skjermen uansett skrolling.
 

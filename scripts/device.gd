@@ -31,13 +31,29 @@ const LABELS := {
 	},
 }
 
+const SETTINGS_PATH := "user://controls.cfg"
+## Hending -> [lett motor, tung motor, sekund]. Styrken går frå 0 til 1.
+const RUMBLES := {
+	"throw_giant": [0.3, 0.0, 0.1],
+	"shield": [0.5, 0.3, 0.2],
+	"hurt": [0.6, 0.9, 0.35],
+	"blast": [0.3, 0.6, 0.25],
+	"burst": [0.4, 0.2, 0.15],
+}
+
+var vibration := true
 var kind := Kind.KEYBOARD
+var _rumble_strength := 0.0
+var _rumble_until := 0  # millisekund
 var _pad := -1  # nummeret på kontrollen i bruk, -1 er ingen
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	var settings := ConfigFile.new()
+	settings.load(SETTINGS_PATH)  # gjer ingenting om fila ikkje finst enno
+	vibration = settings.get_value("pad", "vibration", true)
 	# Er ein kontroll alt tilkopla, vil spelaren truleg bruke han.
 	if has_pad():
 		_use_pad(Input.get_connected_joypads()[0])
@@ -50,6 +66,34 @@ func has_pad() -> bool:
 ## Namnet på knappen for ei handling, slik det står på det spelaren brukar.
 func label(action: String) -> String:
 	return LABELS[kind][action]
+
+
+## Rist kontrollen. Ingenting skjer om spelaren brukar tastatur, eller om
+## kontrollen eller nettlesaren ikkje støttar vibrasjon.
+func rumble(event: String) -> void:
+	if not vibration or _pad == -1:
+		return
+	var light: float = RUMBLES[event][0]
+	var heavy: float = RUMBLES[event][1]
+	var seconds: float = RUMBLES[event][2]
+	var now := Time.get_ticks_msec()
+	# Ei ny risting avbryt den gamle, så ei svak får ikkje stoppe ei sterk.
+	if now < _rumble_until and light + heavy < _rumble_strength:
+		return
+	_rumble_strength = light + heavy
+	_rumble_until = now + int(seconds * 1000)
+	Input.start_joy_vibration(_pad, light, heavy, seconds)
+
+
+func toggle_vibration() -> void:
+	vibration = not vibration
+	var settings := ConfigFile.new()
+	settings.set_value("pad", "vibration", vibration)
+	settings.save(SETTINGS_PATH)
+	if vibration:
+		rumble("blast")  # ein smakebit
+	elif _pad != -1:
+		Input.stop_joy_vibration(_pad)
 
 
 ## Alle tastetrykk og knappar kjem innom her, òg dei andre nodar brukar.

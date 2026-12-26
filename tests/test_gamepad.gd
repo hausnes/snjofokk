@@ -104,6 +104,35 @@ func _run() -> void:
 	await _tap(JOY_BUTTON_START)
 	_check(not paused, "Start held fram")
 
+	# Vibrasjon. Valet til brukaren blir sett attende til slutt.
+	var wanted: bool = device.vibration
+	device.vibration = true
+	device._rumble_until = 0
+	current_scene._explode(Vector2(-200, 0), true)
+	var strong: float = device._rumble_strength
+	_check(strong > 0.8, "eksplosjonar vibrerer")
+	device.rumble("throw_giant")
+	_check(device._rumble_strength == strong, "ei svak risting avbryt ikkje ei sterk")
+	device.rumble("hurt")
+	_check(device._rumble_strength > strong, "treff er kraftigast")
+	device.vibration = false
+	device._rumble_strength = 0.0
+	device._rumble_until = 0
+	device.rumble("hurt")
+	_check(device._rumble_strength == 0.0, "vibrasjon kan slåast av")
+	device.vibration = true
+	var pad: int = device._pad
+	device._pad = -1
+	device.rumble("hurt")
+	_check(device._rumble_strength == 0.0, "ingen vibrasjon med tastatur")
+	device._pad = pad
+	device.toggle_vibration()
+	var saved := ConfigFile.new()
+	saved.load(device.SETTINGS_PATH)
+	_check(saved.get_value("pad", "vibration") == false, "valet blir lagra")
+	if device.vibration != wanted:
+		device.toggle_vibration()
+
 	# Initialane, med ei eiga fil så den ekte lista er trygg
 	var scores = load("res://scripts/highscores.gd")
 	scores.path = "user://test_gamepad_highscores.json"

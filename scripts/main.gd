@@ -221,6 +221,7 @@ func _launch(start: Vector2, direction: Vector2, scene: PackedScene, parent: Nod
 func _on_player_died() -> void:
 	lives -= 1
 	Sound.play("hurt")
+	Device.rumble("hurt")
 	if lives > 0:
 		_player.lose_upgrades()
 		_player.respawn(_find_free_spot())
@@ -311,6 +312,7 @@ func _on_bomb_landed(at: Vector2, shards: int, friendly: bool) -> void:
 
 func _explode(at: Vector2, dangerous: bool, friendly := false) -> void:
 	Sound.play("explosion")
+	Device.rumble("blast" if dangerous else "burst")
 	var blast: Blast = BLAST_SCENE.instantiate()
 	blast.dangerous = dangerous
 	blast.friendly = friendly

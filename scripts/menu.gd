@@ -30,6 +30,7 @@ func _ready() -> void:
 	$HelpPanel.closed.connect(_on_help_closed)
 	$Buttons/Music.pressed.connect(_toggle.bind("Music"))
 	$Buttons/Effects.pressed.connect(_toggle.bind("Effects"))
+	$Buttons/Vibration.pressed.connect(_toggle_vibration)
 	$Buttons/Quit.pressed.connect(get_tree().quit)
 	$Buttons/Quit.visible = not OS.has_feature("web")  # ei nettside kan ikkje avslutte seg sjølv
 	_update_labels()
@@ -40,7 +41,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	$PadLabel.visible = Device.has_pad()
+	_show_pad_options(Device.has_pad())
 	if $HelpPanel.visible:
 		return
 	if _panel.visible:
@@ -58,6 +59,20 @@ func _start(level_number: int, practice_boss: bool) -> void:
 	Main.carried = {}
 	Main.practice_boss = practice_boss
 	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func _show_pad_options(pad: bool) -> void:
+	$PadLabel.visible = pad
+	# Fell kontrollen ut medan valet er markert, må ein annan knapp ta over.
+	if not pad and $Buttons/Vibration.has_focus():
+		$Buttons/Effects.grab_focus()
+	$Buttons/Vibration.visible = pad
+
+
+func _toggle_vibration() -> void:
+	Device.toggle_vibration()
+	Sound.play("menu_select")
+	_update_labels()
 
 
 func _show_help() -> void:
@@ -96,6 +111,7 @@ func _toggle(bus: String) -> void:
 
 
 func _update_labels() -> void:
+	$Buttons/Vibration.text = "VIBRASJON: " + ("PÅ" if Device.vibration else "AV")
 	$Buttons/Music.text = "MUSIKK: " + _on_off("Music")
 	$Buttons/Effects.text = "LYDEFFEKTAR: " + _on_off("Effects")
 

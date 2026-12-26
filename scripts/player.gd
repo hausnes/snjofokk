@@ -110,6 +110,7 @@ func _check_damage(delta: float) -> void:
 		_invulnerable_left = 1.5
 		_figure.act("hurt")
 		Sound.play("clink")
+		Device.rumble("shield")
 	else:
 		died.emit()
 
@@ -179,6 +180,7 @@ func _handle_giant() -> void:
 	var aim := global_position + Vector2.UP * GIANT_RANGE
 	aim.y = maxf(aim.y, screen_rect.position.y + 30.0)  # land alltid på skjermen
 	_figure.act("throw_giant")
+	Device.rumble("throw_giant")
 	giant_thrown.emit(global_position, aim, GIANT_FLIGHT)
 
 
