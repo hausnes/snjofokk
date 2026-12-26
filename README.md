@@ -23,6 +23,10 @@ godot --editor --path .   # opne prosjektet i editoren (F5 startar spelet, Cmd+B
 | Kast kjempesnøball | Mellomrom | Y |
 | Pause | Esc eller P | Start |
 
+**Hjelp** i menyen og i pause viser knappane, kombinasjonane og kva tinga på vegen gjer.
+
+Handkontrollar blir oppdaga automatisk, òg om du koplar dei til undervegs. Knappenamna i hjelpa følgjer det du brukte sist: tastatur, Xbox, PlayStation eller Nintendo. Fell kontrollen ut, går spelet i pause. I nettlesaren må du trykkje på ein knapp før han blir synleg for spelet.
+
 I menyen vel du med piltastar og Enter eller X. Mus og handkontroll verkar òg.
 
 Hald inne for å kaste fleire. Trykk knappane omtrent samtidig (innan 0,08 sekund) for kombinasjonar. Elles gjeld den siste knappen du trykte:
@@ -139,6 +143,9 @@ Ein node kan seie frå om noko utan å vite kven som lyttar, som `EventEmitter` 
 ### Handlingar, ikkje tastar
 Koden spør etter `throw_left`, ikkje etter Z. Koplingane ligg i **Project > Project Settings > Input Map**, så tastatur og handkontroll brukar same kode.
 
+### Handkontroll
+Godot kjenner att dei vanlege kontrollane og gir knappane faste namn etter **plassering**: `JOY_BUTTON_A` er alltid den nedste, sjølv om det står «kryss» på PlayStation og «B» på Nintendo. `scripts/device.gd` er ein autoload som held greie på kva spelaren brukte sist, og omset til rett namn. Signalet `Input.joy_connection_changed` fortel når ein kontroll blir kopla til eller frå.
+
 ### Autoskrolling
 Verda står stille, og **kameraet** flyttar seg oppover. Kameraet flyttar seg berre heile pikslar, elles ville grafikken ha dirra. Kasta er barn av kameraet, så dei har same fart på skjermen uansett skrolling.
 
@@ -252,6 +259,7 @@ godot --headless --fixed-fps 60 --script tests/test_figure.gd
 godot --headless --fixed-fps 60 --script tests/test_highscores.gd
 godot --headless --fixed-fps 60 --script tests/test_effects.gd
 godot --headless --fixed-fps 60 --script tests/test_reactions.gd
+godot --headless --fixed-fps 60 --script tests/test_gamepad.gd
 python3 tools/lag_grafikk.py                           # krev Pillow
 python3 tools/lag_nisse.py                             # krev Pillow
 python3 tools/lag_lyd.py

@@ -93,7 +93,8 @@ func _process(delta: float) -> void:
 		_next()
 	elif Input.is_action_just_pressed("move_right"):
 		_move_to(_position + 1)
-	elif Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("back"):
+	elif (Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("back")
+			or Input.is_action_just_pressed("ui_cancel")):
 		_move_to(_position - 1)
 
 

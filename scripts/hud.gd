@@ -19,6 +19,7 @@ var _notice_tween: Tween
 @onready var _pause: Control = $Pause
 @onready var _highscores: HighscorePanel = $Highscores
 @onready var _notice: Label = $Notice
+@onready var _help: HelpPanel = $HelpPanel
 @onready var _boss_bar: Control = $BossBar
 @onready var _boss_health: ColorRect = $BossBar/Health
 @onready var _boss_width := _boss_health.size.x
@@ -26,7 +27,27 @@ var _notice_tween: Tween
 
 func _ready() -> void:
 	$Pause/Buttons/Resume.pressed.connect(_set_paused.bind(false))
+	$Pause/Buttons/Help.pressed.connect(_show_help)
 	$Pause/Buttons/Menu.pressed.connect(menu_requested.emit)
+	_help.closed.connect(_on_help_closed)
+	Device.pad_connected.connect(show_notice.bind("HANDKONTROLL TILKOPLA"))
+	Device.pad_lost.connect(_on_pad_lost)
+
+
+func _show_help() -> void:
+	_pause.hide()  # skjulte knappar tek ikkje imot tastetrykk
+	_help.open()
+
+
+func _on_help_closed() -> void:
+	_pause.show()
+	$Pause/Buttons/Help.grab_focus()
+
+
+## Tomt batteri eller laus kabel skal ikkje koste eit liv.
+func _on_pad_lost() -> void:
+	if not get_tree().paused:
+		_set_paused(true)
 
 
 func _set_paused(value: bool) -> void:
@@ -94,6 +115,8 @@ func show_result(title: String, hint: String, score: int, level: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _help.visible:
+		return
 	if Input.is_action_just_pressed("back"):
 		if _ended:
 			menu_requested.emit()

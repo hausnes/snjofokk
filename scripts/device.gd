@@ -1,0 +1,95 @@
+extends Node
+## Held greie på om spelaren brukar tastatur eller handkontroll. Autoload.
+##
+## Godot finn kontrollane sjølv. Denne avgjer berre kva namn hjelpa skal vise,
+## og seier frå når ein kontroll kjem eller forsvinn.
+
+signal changed  # spelaren bytte frå tastatur til kontroll, eller omvendt
+signal pad_connected
+signal pad_lost  # kontrollen som var i bruk, fall ut
+
+enum Kind { KEYBOARD, XBOX, PLAYSTATION, NINTENDO }
+
+const STICK_THRESHOLD := 0.5  # ein slark i stikka skal ikkje telje som bruk
+## Same plassering på kontrollen, men ulike namn på knappane.
+const LABELS := {
+	Kind.KEYBOARD: {
+		"move": "PILTASTAR", "throw_left": "Z", "throw_center": "X", "throw_right": "C",
+		"throw_giant": "MELLOMROM", "back": "ESC",
+	},
+	Kind.XBOX: {
+		"move": "STIKKE ELLER KRYSS", "throw_left": "X", "throw_center": "A", "throw_right": "B",
+		"throw_giant": "Y", "back": "START",
+	},
+	Kind.PLAYSTATION: {
+		"move": "STIKKE ELLER KRYSS", "throw_left": "FIRKANT", "throw_center": "KRYSS",
+		"throw_right": "RUNDING", "throw_giant": "TREKANT", "back": "OPTIONS",
+	},
+	Kind.NINTENDO: {
+		"move": "STIKKE ELLER KRYSS", "throw_left": "Y", "throw_center": "B", "throw_right": "A",
+		"throw_giant": "X", "back": "+",
+	},
+}
+
+var kind := Kind.KEYBOARD
+var _pad := -1  # nummeret på kontrollen i bruk, -1 er ingen
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	# Er ein kontroll alt tilkopla, vil spelaren truleg bruke han.
+	if has_pad():
+		_use_pad(Input.get_connected_joypads()[0])
+
+
+func has_pad() -> bool:
+	return not Input.get_connected_joypads().is_empty()
+
+
+## Namnet på knappen for ei handling, slik det står på det spelaren brukar.
+func label(action: String) -> String:
+	return LABELS[kind][action]
+
+
+## Alle tastetrykk og knappar kjem innom her, òg dei andre nodar brukar.
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed:
+		_use_pad(event.device)
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > STICK_THRESHOLD:
+		_use_pad(event.device)
+	elif event is InputEventKey and event.pressed:
+		_pad = -1
+		_set_kind(Kind.KEYBOARD)
+
+
+func _use_pad(id: int) -> void:
+	_pad = id
+	_set_kind(kind_from_name(Input.get_joy_name(id)))
+
+
+func _set_kind(new_kind: Kind) -> void:
+	if new_kind != kind:
+		kind = new_kind
+		changed.emit()
+
+
+## Ukjende kontrollar får Xbox-namn, som er det vanlegaste.
+static func kind_from_name(pad_name: String) -> Kind:
+	var text := pad_name.to_lower()
+	for word in ["playstation", "dualsense", "dualshock", "sony", "ps3", "ps4", "ps5"]:
+		if word in text:
+			return Kind.PLAYSTATION
+	for word in ["nintendo", "switch", "joy-con", "joycon"]:
+		if word in text:
+			return Kind.NINTENDO
+	return Kind.XBOX
+
+
+func _on_joy_connection_changed(id: int, connected: bool) -> void:
+	if connected:
+		pad_connected.emit()
+	elif id == _pad:
+		_pad = -1
+		_set_kind(Kind.KEYBOARD)
+		pad_lost.emit()

@@ -26,6 +26,8 @@ func _ready() -> void:
 	$Buttons/Practice.pressed.connect(_start.bind(1, true))
 	$Buttons/Practice2.pressed.connect(_start.bind(2, true))
 	$Buttons/Highscores.pressed.connect(_show_highscores)
+	$Buttons/Help.pressed.connect(_show_help)
+	$HelpPanel.closed.connect(_on_help_closed)
 	$Buttons/Music.pressed.connect(_toggle.bind("Music"))
 	$Buttons/Effects.pressed.connect(_toggle.bind("Effects"))
 	$Buttons/Quit.pressed.connect(get_tree().quit)
@@ -38,6 +40,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	$PadLabel.visible = Device.has_pad()
+	if $HelpPanel.visible:
+		return
 	if _panel.visible:
 		_close_highscores_on_input(delta)
 		return
@@ -55,6 +60,16 @@ func _start(level_number: int, practice_boss: bool) -> void:
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 
+func _show_help() -> void:
+	$Buttons.hide()
+	$HelpPanel.open()
+
+
+func _on_help_closed() -> void:
+	$Buttons.show()
+	$Buttons/Help.grab_focus()
+
+
 func _show_highscores() -> void:
 	Sound.play("menu_select")
 	_panel.show_list("KAST ELLER ESC: ATTENDE")
@@ -66,7 +81,7 @@ func _close_highscores_on_input(delta: float) -> void:
 	_panel_wait -= delta
 	if _panel_wait > 0.0:
 		return
-	for action in ["throw_center", "ui_accept", "back"]:
+	for action in ["throw_center", "ui_accept", "ui_cancel", "back"]:
 		if Input.is_action_just_pressed(action):
 			_panel.hide()
 			$Buttons.show()

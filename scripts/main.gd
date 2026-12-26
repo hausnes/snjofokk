@@ -198,7 +198,7 @@ func _on_pickup_collected(kind: Pickup.Kind) -> void:
 			_hud.show_notice("KAKAO: EKSTRA LIV")
 		Pickup.Kind.GIANT:
 			_player.giants += 1
-			_hud.show_notice("KJEMPESNØBALL: MELLOMROM ELLER Y")
+			_hud.show_notice("KJEMPESNØBALL: " + Device.label("throw_giant"))
 
 
 func _remove_passed() -> void:

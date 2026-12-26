@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1"]
 [ext_resource type="FontFile" path="res://assets/font.fnt" id="2"]
@@ -8,8 +8,13 @@
 [ext_resource type="Texture2D" path="res://assets/snowball.png" id="6"]
 [ext_resource type="Script" path="res://scripts/pixel_button.gd" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/highscore_panel.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/help_panel.tscn" id="10"]
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 4.0
+content_margin_bottom = 3.0
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -104,6 +109,9 @@ theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
 text = "NYTT SPEL"
 flat = true
 alignment = 0
@@ -117,6 +125,9 @@ theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
 text = "START PÅ BRETT 2"
 flat = true
 alignment = 0
@@ -130,6 +141,9 @@ theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
 text = "ØV PÅ BOSS 1"
 flat = true
 alignment = 0
@@ -143,6 +157,9 @@ theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
 text = "ØV PÅ BOSS 2"
 flat = true
 alignment = 0
@@ -156,7 +173,26 @@ theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
 text = "REKORDAR"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="Help" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "HJELP"
 flat = true
 alignment = 0
 action_mode = 0
@@ -169,6 +205,9 @@ theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
 text = "MUSIKK"
 flat = true
 alignment = 0
@@ -182,6 +221,9 @@ theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
 text = "LYDEFFEKTAR"
 flat = true
 alignment = 0
@@ -195,6 +237,9 @@ theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
 text = "AVSLUTT"
 flat = true
 alignment = 0
@@ -205,3 +250,15 @@ script = ExtResource("7")
 texture = ExtResource("6")
 
 [node name="HighscorePanel" parent="." instance=ExtResource("8")]
+
+[node name="PadLabel" type="Label" parent="."]
+offset_top = 246.0
+offset_right = 224.0
+offset_bottom = 255.0
+theme_override_colors/font_color = Color(0.149, 0.133, 0.227, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+text = "HANDKONTROLL KLAR"
+horizontal_alignment = 1
+
+[node name="HelpPanel" parent="." instance=ExtResource("10")]
