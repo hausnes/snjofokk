@@ -183,6 +183,11 @@ Nissen er teikna av to `AnimatedSprite2D`-nodar i `scenes/figure.tscn`: **bein**
 
 Klikk på `Body` i `figure.tscn` for å sjå animasjonane i **SpriteFrames**-panelet. Dei er laga av `tools/lag_nisse.py`, der kvar stilling er nokre tal for hender, føter og lue. Endringar du gjer i panelet, blir overskrivne neste gong du køyrer skriptet.
 
+### Partiklar og fotspor
+`scenes/splash.tscn` er snøspruten: ein `CPUParticles2D` som sender ut alle partiklane på likt og så slettar seg sjølv. Farge og retning kjem frå det som trefte.
+
+`scripts/footprints.gd` teiknar alle fotspora i éin `_draw()`. Det er mykje lettare for maskina enn éin node per spor. Alle nodar i gruppa `walkers` set spor. Farge og levetid står i brettfila.
+
 ### Autoload og lyd
 `scripts/sound.gd` er ein **autoload**: ein node som lever gjennom heile spelet, også når scenene blir bytte. Difor kan alle skript skrive `Sound.play("hit")`, og musikken hakkar ikkje. Lista over autoloads ligg i **Project Settings > Globals**.
 
@@ -237,6 +242,7 @@ godot --headless --fixed-fps 60 --script tests/test_upgrades.gd
 godot --headless --fixed-fps 60 --script tests/test_level2.gd
 godot --headless --fixed-fps 60 --script tests/test_figure.gd
 godot --headless --fixed-fps 60 --script tests/test_highscores.gd
+godot --headless --fixed-fps 60 --script tests/test_effects.gd
 python3 tools/lag_grafikk.py                           # krev Pillow
 python3 tools/lag_nisse.py                             # krev Pillow
 python3 tools/lag_lyd.py

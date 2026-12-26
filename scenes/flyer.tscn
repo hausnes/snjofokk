@@ -10,6 +10,7 @@ radius = 3.0
 collision_layer = 16
 collision_mask = 1
 script = ExtResource("1")
+splash_color = Color(0.925, 0.729, 0.298, 1)
 speed = 85.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

@@ -8,6 +8,7 @@ const SNOWBALL_SCENE := preload("res://scenes/snowball.tscn")
 const FLYER_SCENE := preload("res://scenes/flyer.tscn")
 const SHARD_SCENE := preload("res://scenes/shard.tscn")
 const GIANT_SNOWBALL_SCENE := preload("res://scenes/giant_snowball.tscn")
+const SPLASH_SCENE := preload("res://scenes/splash.tscn")
 const BLAST_SCENE := preload("res://scenes/blast.tscn")
 const GIFT_SCENE := preload("res://scenes/gift.tscn")
 const BELT_SCENE := preload("res://scenes/belt.tscn")
@@ -89,6 +90,8 @@ func _ready() -> void:
 	_level = LEVELS[level_number]
 	_scenes = ENEMY_SCENES.merged(_level.OBSTACLES)
 	_ground.texture = _level.GROUND
+	$Footprints.color = _level.FOOTPRINT_COLOR
+	$Footprints.lifetime = _level.FOOTPRINT_TIME
 	_hud.set_notice_color(_level.NOTICE_COLOR)
 	_hud.show_notice("BRETT %d: %s" % [level_number, _level.NAME])
 	_restore_carried()
@@ -210,6 +213,7 @@ func _launch(start: Vector2, direction: Vector2, scene: PackedScene, parent: Nod
 	Sound.play("throw" if scene == SNOWBALL_SCENE else "flyer")
 	var projectile: Projectile = scene.instantiate()
 	projectile.direction = direction
+	projectile.splashed.connect(_splash)
 	projectile.position = parent.to_local(start)
 	parent.add_child(projectile)
 
@@ -312,12 +316,21 @@ func _explode(at: Vector2, dangerous: bool, friendly := false) -> void:
 	blast.friendly = friendly
 	blast.position = at
 	_world.add_child(blast)
+	_splash(at, Vector2.ZERO, Color(0.62, 0.77, 0.9), 28)
 
 	# Rist kameraet. offset flyttar biletet utan å flytte noden.
 	var shake := create_tween()
 	for i in 6:
 		shake.tween_property(_camera, "offset", Vector2(randi_range(-2, 2), randi_range(-2, 2)), 0.03)
 	shake.tween_property(_camera, "offset", Vector2.ZERO, 0.03)
+
+
+## Spruten står i verda og ikkje på kastet, for kastet blir sletta med ein gong.
+func _splash(at: Vector2, direction: Vector2, color: Color, amount := 9) -> void:
+	var splash: Splash = SPLASH_SCENE.instantiate()
+	splash.position = at
+	splash.setup(direction, color, amount)
+	_world.add_child(splash)
 
 
 func _on_boss_defeated(points: int) -> void:

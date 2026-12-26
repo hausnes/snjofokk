@@ -6,7 +6,7 @@
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(12, 16)
 
-[node name="Robot" type="CharacterBody2D"]
+[node name="Robot" type="CharacterBody2D" groups=["walkers"]]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1")
