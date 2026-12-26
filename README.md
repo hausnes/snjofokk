@@ -320,6 +320,18 @@ python3 -m http.server 8000 --directory build/web
 
 Det må slåast på éin gong i repoet på GitHub: **Settings > Pages > Source: GitHub Actions**.
 
+### Ny utgiving av Mac- og Windows-appane
+
+`.github/workflows/utgiving.yml` lagar ei utgiving under **Releases** når du pushar ein versjonstagg:
+
+1. Commit og push endringane som vanleg.
+2. Høgreklikk på committen under **History** i GitHub Desktop, vel **Create Tag** og skriv til dømes `v1.1`.
+3. Trykk **Push origin** ein gong til.
+
+GitHub testar spelet, set versjonsnummeret, byggjer appane og publiserer dei. Commit-meldingane sidan førre versjon blir lista opp i teksten, og resten av teksten ligg i `.github/utgivingstekst.md`.
+
+Oppsettet av Godot og testane er felles for begge arbeidsflytane, og ligg i `.github/actions/klargjer`.
+
 ## Vegen vidare
 
 - [x] Nissen går og kastar

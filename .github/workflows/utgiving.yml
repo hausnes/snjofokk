@@ -1,0 +1,70 @@
+# Lagar ei ny utgiving på GitHub når ein versjonstagg blir pusha, til dømes v1.1.
+# Testar spelet, byggjer Mac- og Windows-appane og legg dei under Releases.
+name: Ny utgiving
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/klargjer
+
+      - name: Skriv versjonen inn i appane
+        run: python3 tools/set_versjon.py "$GITHUB_REF_NAME"
+
+      - name: Bygg Mac og Windows
+        run: tools/eksporter.sh mac windows
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: appar
+          path: build/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  # Berre denne jobben får lov til å skrive til repoet.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # heile historikken, for å finne førre versjon
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: appar
+          path: appar
+
+      - name: Skriv utgivingstekst
+        run: |
+          cp .github/utgivingstekst.md tekst.md
+          if previous=$(git describe --tags --abbrev=0 --match 'v*' "$TAG^" 2>/dev/null); then
+            printf '\n## Nytt sidan %s\n\n' "$previous" >> tekst.md
+            git log --no-merges --format='- %s' "$previous..$TAG" >> tekst.md
+          fi
+          cat tekst.md
+
+      - name: Publiser
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # Utgivinga er alt laga for hand: byt berre ut filene.
+            gh release upload "$TAG" appar/*.zip --clobber
+          else
+            gh release create "$TAG" appar/*.zip --verify-tag \
+              --title "Snjofokk ${TAG#v}" --notes-file tekst.md
+          fi
