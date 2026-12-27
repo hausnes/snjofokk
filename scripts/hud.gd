@@ -9,6 +9,9 @@ signal menu_requested
 
 const RESTART_DELAY := 0.6  # så eit siste kast ikkje startar spelet på nytt
 
+## Historia endar i kvitt, og brettet tonar fram av det.
+static var fade_from_white := false
+
 var _wait_left := 0.0
 var _ended := false  # sann når spelaren kan velje nytt forsøk eller meny
 var _notice_tween: Tween
@@ -26,12 +29,31 @@ var _notice_tween: Tween
 
 
 func _ready() -> void:
+	if fade_from_white:
+		fade_from_white = false
+		_fade_in()
 	$Pause/Buttons/Resume.pressed.connect(_set_paused.bind(false))
 	$Pause/Buttons/Help.pressed.connect(_show_help)
 	$Pause/Buttons/Menu.pressed.connect(menu_requested.emit)
 	_help.closed.connect(_on_help_closed)
 	Device.pad_connected.connect(show_notice.bind("HANDKONTROLL TILKOPLA"))
 	Device.pad_lost.connect(_on_pad_lost)
+
+
+func _fade_in() -> void:
+	var white := ColorRect.new()
+	white.set_anchors_preset(Control.PRESET_FULL_RECT)
+	white.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(white)
+	var tween := create_tween()
+	tween.tween_property(white, "modulate:a", 0.0, 0.8)
+	tween.tween_callback(white.queue_free)
+
+
+## Avslutninga etter siste boss. Bruk await for å vente til ho er ferdig.
+func play_ending() -> void:
+	Sound.play_music("menu")
+	await $Story.play(Story.ENDING)
 
 
 func _show_help() -> void:
@@ -115,7 +137,7 @@ func show_result(title: String, hint: String, score: int, level: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if _help.visible:
+	if _help.visible or $Story.visible:
 		return
 	if Input.is_action_just_pressed("back"):
 		if _ended:

@@ -29,6 +29,10 @@ func _tap(key: Key) -> void:
 
 func _run() -> void:
 	await process_frame
+	# Historia har si eiga testfil, så den ekte er urørt.
+	var story = load("res://scripts/story.gd")
+	story.path = "user://test_story_seen.cfg"
+	story.mark_seen()
 	var sound := root.get_node("Sound")
 	change_scene_to_file("res://scenes/menu.tscn")
 	for i in 4:
@@ -36,7 +40,7 @@ func _run() -> void:
 	_check(sound._music.stream == sound._songs["menu"], "menymusikk")
 
 	# Slå musikken av og på att, så innstillingane til brukaren er uendra.
-	for i in 4:
+	for i in 5:
 		await _tap(KEY_DOWN)
 	var before: bool = sound.is_enabled("Music")
 	await _tap(KEY_ENTER)
@@ -54,7 +58,7 @@ func _run() -> void:
 	await _tap(KEY_DOWN)
 	await _tap(KEY_ENTER)
 	_check(current_scene.get_node("Buttons").visible, "Attende lukkar undermenyen")
-	for i in 4:
+	for i in 5:
 		await _tap(KEY_UP)
 	await _tap(KEY_X)
 	_check(current_scene.name == "Main" and current_scene._boss == null, "X startar nytt spel")

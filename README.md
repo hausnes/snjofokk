@@ -44,6 +44,11 @@ Hald inne for å kaste fleire. Trykk knappane omtrent samtidig (innan 0,08 sekun
 - Ved enden av brettet stoppar skjermen, og Direktør Rabatt kjem.
 - Du har tre liv, og er usårbar i to sekund etter eit treff.
 
+### Historia
+`scripts/story.gd` spelar korte scener med tekst: `INTRO` fyrste gong du vel **Nytt spel**, og `ENDING` etter siste boss. Kvar side er ei linje i ein tabell: teksten, og namnet på funksjonen som byggjer biletet. Alt på ei side ligg under `_stage`, og tweenane er bundne til den noden. Når sida blir sletta, stoppar difor alle rørslene av seg sjølve.
+
+Kasteknappen går vidare, og Esc eller Start hoppar over alt. **Historia** i menyen viser introen på nytt.
+
 ### Global rekordliste
 `scripts/online.gd` er ein autoload som snakkar med Firestore (Firebase) gjennom vanlege HTTPS-kall. Viktige val:
 
@@ -281,6 +286,7 @@ godot --headless --fixed-fps 60 --script tests/test_effects.gd
 godot --headless --fixed-fps 60 --script tests/test_reactions.gd
 godot --headless --fixed-fps 60 --script tests/test_gamepad.gd
 godot --headless --fixed-fps 60 --script tests/test_online.gd
+godot --headless --fixed-fps 60 --script tests/test_story.gd
 python3 tools/lag_grafikk.py                           # krev Pillow
 python3 tools/lag_nisse.py                             # krev Pillow
 python3 tools/lag_lyd.py

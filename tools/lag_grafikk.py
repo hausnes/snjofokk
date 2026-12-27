@@ -5,6 +5,7 @@ Kvart teikn i tekstrutenetta er éin piksel. Endre rutenetta og køyr:
 Krev Pillow (pip install pillow).
 """
 import random
+import zlib
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -224,6 +225,89 @@ def add_outline(image: Image.Image) -> Image.Image:
                     result.putpixel((x, y), PALETTE["k"])
                     break
     return result
+
+
+def make_story_nisse() -> Image.Image:
+    """Nissen framanfrå, til historia: søv, vaken, sint, løftar ball, kastar, nøgd."""
+    width, height = 56, 60
+    sheet = Image.new("RGBA", (width * 6, height))
+    for index, pose in enumerate(("sleep", "awake", "angry", "lift", "throw", "happy")):
+        image = Image.new("RGBA", (width, height))
+        pen = ImageDraw.Draw(image)
+        sitting = pose in ("sleep", "awake", "happy")
+        # Bukse og støvlar. Når han sit, stikk beina fram og er kortare.
+        for x in (20, 30):
+            top, bottom = (43, 52) if sitting else (43, 55)
+            pen.rectangle((x, top, x + 6, bottom), fill=PALETTE["b"])
+            pen.rounded_rectangle((x - 1, bottom - 2, x + 7, bottom + 2), 2, fill=PALETTE["k"])
+        # Genser med mønster
+        pen.rounded_rectangle((17, 28, 39, 45), 5, fill=PALETTE["g"])
+        pen.rectangle((19, 43, 37, 45), fill=PALETTE["s"])
+        for x in range(18, 39, 4):
+            pen.line((x, 41, x + 2, 39), fill=PALETTE["y"])
+            pen.line((x + 2, 39, x + 4, 41), fill=PALETTE["y"])
+        # Hovud og skjegg
+        pen.ellipse((18, 13, 38, 31), fill=PALETTE["h"])
+        pen.ellipse((17, 22, 39, 38), fill=PALETTE["w"])
+        pen.polygon(((22, 34), (34, 34), (28, 42)), fill=PALETTE["w"])
+        pen.line((24, 36, 27, 39), fill=PALETTE["i"])
+        pen.line((32, 34, 30, 38), fill=PALETTE["i"])
+        # Lua: ho heng når han søv
+        tip = (44, 14) if pose == "sleep" else (34, 2) if sitting else (28, 0)
+        pen.polygon(((18, 14), (38, 14), (tip[0] + 1, tip[1] + 3), (tip[0] - 3, tip[1] + 1)), fill=PALETTE["r"])
+        if pose == "sleep":
+            pen.polygon(((18, 14), (24, 5), (34, 5), (42, 13), (38, 15)), fill=PALETTE["r"])
+        pen.line((32, 13, 36, 9), fill=PALETTE["d"])
+        pen.ellipse((tip[0] - 3, tip[1], tip[0] + 2, tip[1] + 5), fill=PALETTE["y"])
+        pen.rounded_rectangle((16, 13, 40, 18), 2, fill=PALETTE["w"])
+        pen.line((18, 18, 38, 18), fill=PALETTE["i"])
+        # Andletet
+        for x in (22, 31):
+            if pose in ("sleep", "happy"):  # attlatne auge, boga ned eller opp
+                y, bend = (21, 1) if pose == "sleep" else (22, -1)
+                pen.line((x, y, x + 3, y), fill=PALETTE["k"])
+                pen.point(((x + 1, y + bend), (x + 2, y + bend)), fill=PALETTE["k"])
+            else:
+                pen.rectangle((x + 1, 20, x + 2, 22), fill=PALETTE["k"])
+        if pose in ("angry", "lift", "throw"):
+            pen.line((21, 18, 25, 20), fill=PALETTE["k"])
+            pen.line((35, 18, 31, 20), fill=PALETTE["k"])
+        pen.ellipse((26, 22, 30, 26), fill=PALETTE["o"])
+        pen.point((27, 23), fill=PALETTE["h"])
+        if pose == "awake":
+            pen.rectangle((27, 30, 29, 32), fill=PALETTE["d"])
+        elif pose in ("angry", "lift", "throw"):
+            pen.line((26, 31, 30, 31), fill=PALETTE["d"])
+        elif pose == "happy":
+            pen.line((25, 29, 31, 29), fill=PALETTE["d"])
+            pen.line((26, 30, 30, 30), fill=PALETTE["d"])
+        # Armar og vottar
+        hands = {"angry": ((13, 43), (43, 43)), "lift": ((13, 43), (47, 12)),
+                 "throw": ((10, 36), (36, 41))}.get(pose, ((20, 41), (34, 41)))
+        for shoulder, hand in zip(((18, 32), (38, 32)), hands):
+            pen.line((*shoulder, *hand), fill=PALETTE["s"], width=5)
+            pen.ellipse((hand[0] - 3, hand[1] - 3, hand[0] + 3, hand[1] + 3), fill=PALETTE["m"])
+        if sitting:  # koppen
+            pen.rectangle((24, 37, 31, 44), fill=PALETTE["r"], outline=PALETTE["k"])
+            pen.line((25, 38, 30, 38), fill=PALETTE["b"])
+            pen.line((25, 41, 30, 41), fill=PALETTE["w"])
+        if pose == "lift":
+            pen.ellipse((41, 2, 52, 12), fill=PALETTE["w"])
+            pen.arc((41, 2, 52, 12), 20, 130, fill=PALETTE["i"], width=2)
+        sheet.paste(add_outline(image), (index * width, 0))
+    return sheet
+
+
+def make_stump() -> Image.Image:
+    image = Image.new("RGBA", (44, 24))
+    pen = ImageDraw.Draw(image)
+    pen.polygon(((6, 6), (37, 6), (41, 21), (2, 21)), fill=PALETTE["b"])
+    for x in (11, 19, 28, 34):
+        pen.line((x, 11, x - 1, 19), fill=PALETTE["k"])
+    pen.ellipse((5, 1, 38, 11), fill=(196, 146, 98, 255))
+    pen.ellipse((12, 3, 31, 9), outline=PALETTE["b"])
+    pen.rectangle((2, 20, 41, 22), fill=PALETTE["w"])
+    return add_outline(image)
 
 
 def make_tree() -> Image.Image:
@@ -662,9 +746,13 @@ def make_font() -> None:
         x += width + 1
     lines.append("char id=32 x=250 y=0 width=1 height=1 xoffset=0 yoffset=0 xadvance=3 page=0 chnl=15")
     sheet.save(ASSETS / "font.png")
+    # Godot importerer skrifta på nytt berre når .fnt-fila er endra. Sjekksummen
+    # gjer at ho endrar seg òg når berre biletet er nytt.
+    checksum = zlib.crc32(sheet.tobytes())
     (ASSETS / "font.fnt").write_text("\n".join([
         'info face="Snjofokk" size=8 bold=0 italic=0 charset="" unicode=1 stretchH=100 '
-        'smooth=0 aa=1 padding=0,0,0,0 spacing=1,1',
+        'smooth=0 aa=1 padding=0,0,0,0 spacing=1,1 '
+        f'checksum={checksum}',
         f"common lineHeight=9 base={cell} scaleW=256 scaleH={cell + 1} pages=1 packed=0",
         'page id=0 file="font.png"',
         f"chars count={len(lines)}",
@@ -733,6 +821,10 @@ Z ###/..#/.#./#../###
 + .#./###/.#./...
 < ..#/.#./#../.#./..#
 > #../.#./..#/.#./#..
+% #.#/..#/.#./#../#.#
+( .#/#./#./#./.#
+) #./.#/.#/.#/#.
+- .../.../###/.../...
 """
 
 
@@ -740,6 +832,8 @@ if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
     make_seller().save(ASSETS / "seller.png")
     make_tree().save(ASSETS / "tree.png")
+    make_story_nisse().save(ASSETS / "story_nisse.png")
+    make_stump().save(ASSETS / "stump.png")
     make_logs().save(ASSETS / "logs.png")
     draw(FLYER).save(ASSETS / "flyer.png")
     draw(SHARD).save(ASSETS / "shard.png")

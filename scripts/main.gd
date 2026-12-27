@@ -357,6 +357,7 @@ func _on_boss_gone() -> void:
 	elif LEVELS.has(level_number + 1):
 		_hud.show_message("BRETT %d KLART!" % level_number, "KAST RETT FRAM FOR NESTE BRETT")
 	else:
+		await _hud.play_ending()
 		_show_result("JULA ER REDDA!", "KAST RETT FRAM FOR NYTT SPEL")
 
 

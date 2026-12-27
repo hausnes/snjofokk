@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1"]
 [ext_resource type="FontFile" path="res://assets/font.fnt" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/pixel_button.gd" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/highscore_panel.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/help_panel.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/story.tscn" id="11"]
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 content_margin_left = 4.0
@@ -161,6 +162,22 @@ theme_override_styles/normal = SubResource("empty")
 theme_override_styles/hover = SubResource("empty")
 theme_override_styles/pressed = SubResource("empty")
 text = "HJELP"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="Story" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "HISTORIA"
 flat = true
 alignment = 0
 action_mode = 0
@@ -359,3 +376,5 @@ text = "HANDKONTROLL KLAR"
 horizontal_alignment = 1
 
 [node name="HelpPanel" parent="." instance=ExtResource("10")]
+
+[node name="Story" parent="." instance=ExtResource("11")]

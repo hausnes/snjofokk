@@ -146,6 +146,9 @@ func _run() -> void:
 	main.score = 0  # utan rekord kjem meldinga rett etter dansen
 	main._on_boss_gone()
 	await _wait(300)
+	_check(main.get_node("Hud/Story").visible, "avslutning etter siste boss")
+	main.get_node("Hud/Story").skip()
+	await _wait(5)
 	_check(main.get_node("Hud/Message/Title").text == "JULA ER REDDA!", "slutten etter brett 2")
 	main._restart()
 	await _wait(5)

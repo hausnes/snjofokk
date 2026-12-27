@@ -23,8 +23,9 @@ func _ready() -> void:
 			_start.call_deferred(1, true)
 			return
 
-	$Buttons/Start.pressed.connect(_start.bind(1, false))
+	$Buttons/Start.pressed.connect(_new_game)
 	$Buttons/Practice.pressed.connect(_open_submenu.bind($PracticeButtons))
+	$Buttons/Story.pressed.connect(_show_story)
 	$Buttons/Settings.pressed.connect(_open_submenu.bind($SettingsButtons))
 	$PracticeButtons/Level2.pressed.connect(_start.bind(2, false))
 	$PracticeButtons/Boss1.pressed.connect(_start.bind(1, true))
@@ -48,7 +49,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_show_pad_options(Device.has_pad())
-	if $HelpPanel.visible:
+	if $HelpPanel.visible or $Story.visible:
 		return
 	if _panel.visible:
 		_close_highscores_on_input(delta)
@@ -77,6 +78,24 @@ func _close_submenu() -> void:
 	_submenu = null
 	$Buttons.show()
 	_opened_from.grab_focus()
+
+
+## Fyrste gong får spelaren historia. Sidan går det rett på brettet.
+func _new_game() -> void:
+	if not Story.is_seen():
+		Sound.play("menu_select")
+		$Buttons.hide()
+		await $Story.play(Story.INTRO)
+		Hud.fade_from_white = $Story.ended_white
+	_start(1, false)
+
+
+func _show_story() -> void:
+	Sound.play("menu_select")
+	$Buttons.hide()
+	await $Story.play(Story.INTRO)
+	$Buttons.show()
+	$Buttons/Story.grab_focus()
 
 
 func _start(level_number: int, practice_boss: bool) -> void:

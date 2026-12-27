@@ -42,6 +42,10 @@ func _stick(x: float) -> void:
 
 func _run() -> void:
 	await process_frame
+	# Historia har si eiga testfil, så den ekte er urørt.
+	var story = load("res://scripts/story.gd")
+	story.path = "user://test_story_seen.cfg"
+	story.mark_seen()
 	var device := root.get_node("Device")
 	var kinds: Dictionary = device.Kind
 	_check(device.kind_from_name("DualSense Wireless Controller") == kinds.PLAYSTATION, "kjenner att PlayStation")
