@@ -9,7 +9,7 @@ class_name Level3
 ## Her stoppar skjermen og bossen kjem. Dei 16 siste rutene er arenaen.
 const LENGTH := 136
 
-const NAME := "FEBERDRAUMEN"
+const NAME := "LEVEL_3_NAME"
 const PROLOGUE := Story.FEVER
 const GROUND := preload("res://assets/fever_floor.png")
 const GROUND_MATERIAL := preload("res://assets/fever.tres")

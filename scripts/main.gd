@@ -99,7 +99,7 @@ func _ready() -> void:
 	$Footprints.color = _level.FOOTPRINT_COLOR
 	$Footprints.lifetime = _level.FOOTPRINT_TIME
 	_hud.set_notice_color(_level.NOTICE_COLOR)
-	_hud.show_notice("BRETT %d: %s" % [level_number, _level.NAME])
+	_hud.show_notice(tr("LEVEL_START") % [level_number, tr(_level.NAME)])
 	_restore_carried()
 
 	Sound.play_music(_level.MUSIC)
@@ -198,19 +198,19 @@ func _on_pickup_collected(kind: Pickup.Kind) -> void:
 	match kind:  # som match i Python
 		Pickup.Kind.SOCKS:
 			_player.sock_level = mini(_player.sock_level + 1, Player.MAX_LEVEL)
-			_hud.show_notice("ULLSOKKAR: RASKARE")
+			_hud.show_notice(tr("PICKUP_SOCKS"))
 		Pickup.Kind.MITTENS:
 			_player.mitten_level = mini(_player.mitten_level + 1, Player.MAX_LEVEL)
-			_hud.show_notice("VOTTAR: KASTAR RASKARE")
+			_hud.show_notice(tr("PICKUP_MITTENS"))
 		Pickup.Kind.KICKSLED:
 			_player.has_kicksled = true
-			_hud.show_notice("SPARK: TOLER EITT TREFF")
+			_hud.show_notice(tr("PICKUP_KICKSLED"))
 		Pickup.Kind.COCOA:
 			lives += 1
-			_hud.show_notice("KAKAO: EKSTRA LIV")
+			_hud.show_notice(tr("PICKUP_COCOA"))
 		Pickup.Kind.GIANT:
 			_player.giants += 1
-			_hud.show_notice("KJEMPESNØBALL: " + Device.label("throw_giant"))
+			_hud.show_notice(tr("PICKUP_GIANT") % Device.label("throw_giant"))
 
 
 func _remove_passed() -> void:
@@ -242,7 +242,7 @@ func _on_player_died() -> void:
 	get_tree().paused = true  # alt stoppar, bortsett frå Hud og nissen som sett seg
 	Sound.stop_music()
 	Sound.play("game_over")
-	_show_result("SPELET ER SLUTT", "KAST RETT FRAM FOR NYTT FORSØK")
+	_show_result(tr("RESULT_GAME_OVER"), tr("HINT_RETRY"))
 
 
 ## Finn ein stad utan tre, så nissen ikkje kjem att inni ei hindring.
@@ -296,7 +296,7 @@ func _go_to_menu() -> void:
 func _start_boss() -> void:
 	Sound.play_music(_level.BOSS_MUSIC)
 	_boss = _level.BOSS.instantiate()
-	_hud.set_boss_name(_boss.display_name)
+	_hud.set_boss_name(tr(_boss.display_name))
 	_boss.arena = Rect2(_camera.position, SCREEN)
 	_boss.target = _player
 	_boss.position = _camera.position + Vector2(SCREEN.x / 2.0, -40)
@@ -385,12 +385,12 @@ func _on_boss_gone() -> void:
 	get_tree().paused = true
 	_won = true
 	if practice_boss:
-		_hud.show_message("BOSSEN ER SLÅTT!", "KAST RETT FRAM FOR Å ØVE MEIR")
+		_hud.show_message(tr("BOSS_BEATEN"), tr("HINT_PRACTICE"))
 	elif LEVELS.has(level_number + 1):
-		_hud.show_message("BRETT %d KLART!" % level_number, "KAST RETT FRAM FOR NESTE BRETT")
+		_hud.show_message(tr("LEVEL_CLEAR") % level_number, tr("HINT_NEXT_LEVEL"))
 	else:
 		await _hud.play_story(Story.ENDING)
-		_show_result("JULA ER REDDA!", "KAST RETT FRAM FOR NYTT SPEL")
+		_show_result(tr("RESULT_WON"), tr("HINT_NEW_GAME"))
 
 
 ## Øving på bossen tel ikkje på rekordlista.

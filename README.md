@@ -22,6 +22,7 @@ godot --editor --path .   # opne prosjektet i editoren (F5 startar spelet, Cmd+B
 | Kast på skrå til høgre | C | B |
 | Kast kjempesnøball | Mellomrom | Y |
 | Pause | Esc eller P | Start |
+| Byt språk (i menyen) | L | LB |
 
 **Hjelp** i menyen og i pause viser knappane, kombinasjonane og kva tinga på vegen gjer.
 
@@ -48,6 +49,25 @@ Hald inne for å kaste fleire. Trykk knappane omtrent samtidig (innan 0,08 sekun
 `scripts/story.gd` spelar korte scener med tekst: `INTRO` fyrste gong du vel **Nytt spel**, og `ENDING` etter siste boss. Kvar side er ei linje i ein tabell: teksten, og namnet på funksjonen som byggjer biletet. Alt på ei side ligg under `_stage`, og tweenane er bundne til den noden. Når sida blir sletta, stoppar difor alle rørslene av seg sjølve.
 
 Kasteknappen går vidare, og Esc eller Start hoppar over alt. **Historia** i menyen viser introen på nytt.
+
+### Språk
+Spelet finst på nynorsk og engelsk. Alle tekstane ligg i `assets/tekstar.csv`, med ei kolonne per språk. Koden og scenene brukar berre nøklane:
+
+```gdscript
+_hud.show_notice(tr("LEVEL_START") % [level_number, tr(_level.NAME)])
+```
+
+`tr()` slår opp teksten, som `gettext` i Python eller `t()` i i18next. Tekst som står rett i ein `Label` eller `Button`, slår Godot opp sjølv.
+
+**Rette ein tekst:** Endre CSV-fila og opne Godot-editoren, eller køyr `godot --headless --import`. Då blir `.translation`-filene laga på nytt, og dei skal òg vere med i git. `tests/test_language.gd` seier frå om ein tekst manglar, er for brei, eller brukar eit teikn pikselfonten ikkje har.
+
+`scripts/language.gd` vel språk fyrste gong. Eitt av desse teikna er nok til å få norsk, elles blir det engelsk:
+
+- norsk er blant språka i nettlesaren eller systemet, eller regionen er Noreg
+- tidssona er Oslo (nettlesar, Mac og Linux)
+- maskina har norsk tastaturoppsett (Mac og Windows)
+
+Spelaren byter med **L** (LB på kontrollen), knappen øvst til høgre eller **Innstillingar**, og valet blir hugsa. `?lang=no` eller `?lang=en` i adressa styrer språket for dei som ikkje har valt sjølve.
 
 ### Global rekordliste
 `scripts/online.gd` er ein autoload som snakkar med Firestore (Firebase) gjennom vanlege HTTPS-kall. Viktige val:
@@ -147,6 +167,7 @@ Nytt brett tyder òg nye tak for brett og poeng i `firestore.rules`. Dei må pub
 | `scenes/` | Scener: kva nodar som finst, og korleis dei er sette saman |
 | `scripts/` | GDScript: korleis nodane oppfører seg |
 | `assets/` | Bilete, font og lyd |
+| `assets/tekstar.csv` | Alle tekstane, på nynorsk og engelsk |
 | `tools/lag_grafikk.py` | Teiknar bileta frå tekstrutenett |
 | `tools/lag_nisse.py` | Teiknar nissen og alle animasjonane hans |
 | `tools/lag_lyd.py` | Lagar lydeffektar og musikk frå bølgjeformer |
@@ -311,6 +332,7 @@ godot --headless --fixed-fps 60 --script tests/test_gamepad.gd
 godot --headless --fixed-fps 60 --script tests/test_online.gd
 godot --headless --fixed-fps 60 --script tests/test_story.gd
 godot --headless --fixed-fps 60 --script tests/test_level3.gd
+godot --headless --fixed-fps 60 --script tests/test_language.gd
 python3 tools/lag_grafikk.py                           # krev Pillow
 python3 tools/lag_brett3.py    # grafikken til brett 3
 python3 tools/lag_nisse.py                             # krev Pillow
@@ -374,3 +396,4 @@ Oppsettet av Godot og testane er felles for begge arbeidsflytane, og ligg i `.gi
 - [x] Lyd, musikk og meny
 - [x] Brett 2: Gåvelageret, med samleband og Overpakkaren
 - [x] Brett 3: Feberdraumen, med Omgangssjuka
+- [x] Engelsk utgåve

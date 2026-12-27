@@ -56,6 +56,7 @@ func _run() -> void:
 	await _tap(KEY_ENTER)
 	await _tap(KEY_DOWN)
 	await _tap(KEY_DOWN)
+	await _tap(KEY_DOWN)
 	await _tap(KEY_ENTER)
 	_check(current_scene.get_node("Buttons").visible, "Attende lukkar undermenyen")
 	for i in 5:

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://d1j6f3soksrj7"
+
+[deps]
+
+files=["res://assets/tekstar.nn.translation", "res://assets/tekstar.en.translation"]
+
+source_file="res://assets/tekstar.csv"
+dest_files=["res://assets/tekstar.nn.translation", "res://assets/tekstar.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

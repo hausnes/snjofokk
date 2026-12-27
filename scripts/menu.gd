@@ -42,6 +42,9 @@ func _ready() -> void:
 	$SettingsButtons/Vibration.pressed.connect(_toggle_vibration)
 	$Buttons/Quit.pressed.connect(get_tree().quit)
 	$Buttons/Quit.visible = not OS.has_feature("web")  # ei nettside kan ikkje avslutte seg sjølv
+	$SettingsButtons/Language.pressed.connect(_switch_language)
+	$LanguageButton.pressed.connect(_switch_language)
+	Device.changed.connect(_update_labels)  # L på tastaturet, LB på kontrollen
 	_update_labels()
 
 	$Buttons/Start.grab_focus()
@@ -51,11 +54,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_show_pad_options(Device.has_pad())
+	$LanguageButton.visible = not ($HelpPanel.visible or $Story.visible or _panel.visible)
 	if $HelpPanel.visible or $Story.visible:
 		return
 	if _panel.visible:
 		_close_highscores_on_input(delta)
 		return
+	if Input.is_action_just_pressed("language"):
+		_switch_language()
 	if _submenu and (Input.is_action_just_pressed("back") or Input.is_action_just_pressed("ui_cancel")):
 		_close_submenu()
 	# Snøballen peikar på den valde knappen.
@@ -116,6 +122,13 @@ func _show_pad_options(pad: bool) -> void:
 	$SettingsButtons/Vibration.visible = pad
 
 
+## Faste tekstar i scena byter av seg sjølve. Dei som er sette i kode, må oppdaterast.
+func _switch_language() -> void:
+	Language.toggle()
+	Sound.play("menu_select")
+	_update_labels()
+
+
 func _toggle_vibration() -> void:
 	Device.toggle_vibration()
 	Sound.play("menu_select")
@@ -134,7 +147,7 @@ func _on_help_closed() -> void:
 
 func _show_highscores() -> void:
 	Sound.play("menu_select")
-	_panel.show_list("KAST ELLER ESC: ATTENDE")
+	_panel.show_list(tr("MENU_CLOSE_HINT"))
 	_panel_wait = 0.2  # trykket som opna lista, skal ikkje lukke henne
 	$Buttons.hide()  # skjulte knappar tek ikkje imot tastetrykk
 
@@ -158,10 +171,12 @@ func _toggle(bus: String) -> void:
 
 
 func _update_labels() -> void:
-	$SettingsButtons/Vibration.text = "VIBRASJON: " + ("PÅ" if Device.vibration else "AV")
-	$SettingsButtons/Music.text = "MUSIKK: " + _on_off("Music")
-	$SettingsButtons/Effects.text = "LYDEFFEKTAR: " + _on_off("Effects")
+	$SettingsButtons/Vibration.text = tr("SETTINGS_VIBRATION") % _on_off(Device.vibration)
+	$SettingsButtons/Music.text = tr("SETTINGS_MUSIC") % _on_off(Sound.is_enabled("Music"))
+	$SettingsButtons/Effects.text = tr("SETTINGS_EFFECTS") % _on_off(Sound.is_enabled("Effects"))
+	# Knappen i hjørnet står på det andre språket, så alle skjønar han.
+	$LanguageButton.text = tr("LANGUAGE_SWITCH") % Device.label("language")
 
 
-func _on_off(bus: String) -> String:
-	return "PÅ" if Sound.is_enabled(bus) else "AV"
+func _on_off(enabled: bool) -> String:
+	return tr("SETTINGS_ON" if enabled else "SETTINGS_OFF")

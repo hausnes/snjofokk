@@ -10,7 +10,7 @@ const BOWL := Vector2(0, 22)
 const SIDE_MARGIN := 40.0
 const MAX_ROLLS := 3
 const SMASH_DISTANCE := 36.0
-const NAMES: Array[String] = ["KVALME", "MAGEKRAMPE", "BEGGE ENDAR"]
+const NAMES: Array[String] = ["BOSS_3_ROUND_1", "BOSS_3_ROUND_2", "BOSS_3_ROUND_3"]
 const ATTACKS := [
 	[&"_attack_spew", &"_attack_puddles"],
 	[&"_attack_drive", &"_attack_rolls", &"_attack_spew"],
@@ -55,7 +55,7 @@ func _reposition(_angry: bool) -> void:
 	var due := clampi(1 + int((1.0 - _health_ratio()) * 3.0), 1, 3)
 	if due > _round:
 		_round = due
-		announced.emit("OMGANG %d\n%s" % [_round, NAMES[_round - 1]])
+		announced.emit(tr("BOSS_3_ROUND") % _round + "\n" + tr(NAMES[_round - 1]))
 		Sound.play("flush")
 		_shaking = true
 		await _wait(1.3)

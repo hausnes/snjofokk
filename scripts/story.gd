@@ -4,25 +4,25 @@ extends Control
 ##
 ##   await story.play(Story.INTRO)
 ##
-## Kvar side er [tekst, funksjon]. Funksjonen byggjer biletet under _stage, og
+## Kvar side er [nøkkel i ordlista, funksjon]. Funksjonen byggjer biletet under _stage, og
 ## alle rørsler er tweens bundne til _stage. Då stoppar dei når sida blir bytt.
 
 signal finished
 
 const INTRO := [
-	["DET VAR STILT I SNØSKOGEN. NISSEN HADDE ENDELEG FÅTT SEG EIN KVIL.", "_page_quiet"],
-	["MEN SÅ BYRJA DET Å SNØ... REKLAME.", "_page_flyers"],
-	["DIREKTØR RABATT VILLE SELJE HEILE JULA. PÅ TILBOD!", "_page_villains"],
-	["NISSEN HADDE INGEN PLAN. MEN HAN HADDE SNØ. MYKJE SNØ.", "_page_enough"],
+	["STORY_INTRO_1", "_page_quiet"],
+	["STORY_INTRO_2", "_page_flyers"],
+	["STORY_INTRO_3", "_page_villains"],
+	["STORY_INTRO_4", "_page_enough"],
 ]
 ## Mellom brett 2 og 3
 const FEVER := [
-	["ENDELEG FERIE. DET VAR DETTE KROPPEN HADDE VENTA PÅ.", "_page_sick"],
-	["NISSEN SOVNA MED 40 I FEBER, OG DÅ BYRJA DRAUMEN.", "_page_fever"],
+	["STORY_FEVER_1", "_page_sick"],
+	["STORY_FEVER_2", "_page_fever"],
 ]
 const ENDING := [
-	["SNØSKOGEN VART STILLE ATT, OG KAKAOEN VAR VARM.", "_page_peace"],
-	["GOD JOL! (TILBODET GJELD UT VEKA)", "_page_last_flyer"],
+	["STORY_ENDING_1", "_page_peace"],
+	["STORY_ENDING_2", "_page_last_flyer"],
 ]
 
 const PAGE_TIME := 5.5
@@ -129,7 +129,7 @@ func _show_page(index: int) -> void:
 	_stage = Node2D.new()
 	$Picture.add_child(_stage)
 	_white.color.a = 0.0
-	_caption.text = _pages[index][0]
+	_caption.text = tr(_pages[index][0])
 	_caption.visible_ratio = 0.0
 	_stage.create_tween().tween_property(_caption, "visible_ratio", 1.0, TEXT_TIME)
 	_update_hint()
@@ -137,7 +137,7 @@ func _show_page(index: int) -> void:
 
 
 func _update_hint() -> void:
-	_hint.text = "%s: NESTE   %s: HOPP OVER" % [Device.label("throw_center"), Device.label("back")]
+	_hint.text = tr("STORY_HINT") % [Device.label("throw_center"), Device.label("back")]
 
 
 # --- Sidene ---
@@ -184,7 +184,7 @@ func _page_villains() -> void:
 	sign_board.size = Vector2(108, 26)
 	sign_board.position = Vector2(58, -30)
 	_stage.add_child(sign_board)
-	var text := _label("JUL -70 %", Vector2(0, 5), Color.WHITE, sign_board)
+	var text := _label(tr("STORY_SIGN"), Vector2(0, 5), Color.WHITE, sign_board)
 	text.scale = Vector2(2, 2)
 	text.size = Vector2(54, 9)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

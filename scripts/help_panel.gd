@@ -14,14 +14,14 @@ const DARK := Color(0.149, 0.133, 0.227)
 const LEFT := 12.0
 const TOP := 34.0
 const INPUT_DELAY := 0.2  # trykket som opna hjelpa, skal ikkje bla vidare
-const TITLES: Array[String] = ["STYRING", "KOMBINASJONAR", "TING PÅ VEGEN"]
+const TITLES: Array[String] = ["HELP_CONTROLS", "HELP_COMBOS", "HELP_PICKUPS"]
 const CONTROLS := [
-	["GÅ", "move"],
-	["KAST PÅ SKRÅ TIL VENSTRE", "throw_left"],
-	["KAST RETT FRAM", "throw_center"],
-	["KAST PÅ SKRÅ TIL HØGRE", "throw_right"],
-	["KAST KJEMPESNØBALL", "throw_giant"],
-	["PAUSE", "back"],
+	["HELP_MOVE", "move"],
+	["HELP_THROW_LEFT", "throw_left"],
+	["HELP_THROW_CENTER", "throw_center"],
+	["HELP_THROW_RIGHT", "throw_right"],
+	["HELP_THROW_GIANT", "throw_giant"],
+	["HELP_PAUSE", "back"],
 ]
 const THROWS: Array[String] = ["throw_left", "throw_center", "throw_right"]
 ## Kva kasteknappar som er nede: venstre, midten, høgre.
@@ -31,12 +31,10 @@ const COMBOS := [
 ]
 ## Same rekkjefølgje som ikona i pickups.png.
 const PICKUPS: Array[String] = [
-	"ULLSOKKAR: DU GÅR RASKARE", "VOTTAR: DU KASTAR RASKARE", "SPARK: TOLER EITT TREFF",
-	"KAKAO: EITT EKSTRA LIV", "KJEMPESNØBALL: DU KAN HA TRE",
+	"HELP_SOCKS", "HELP_MITTENS", "HELP_KICKSLED", "HELP_COCOA", "HELP_GIANT",
 ]
 const TIPS: Array[String] = [
-	"TRE OG HYLLER GIR DEKNING.", "IKKJE BLI KLEMD MOT NEDSTE KANT!",
-	"BOSSAR TEK BERRE SKADE NÅR DEI ER OPNE.",
+	"HELP_TIP_COVER", "HELP_TIP_SQUASH", "HELP_TIP_BOSS",
 ]
 
 var _page := 0
@@ -103,8 +101,7 @@ func _draw() -> void:
 		var dot := Vector2(size.x / 2.0 - 13 + i * 10, size.y - 25)
 		draw_rect(Rect2(dot, Vector2(5, 5)), YELLOW if i == _page else Color(1, 1, 1, 0.3))
 	var last := _page == TITLES.size() - 1
-	_text("%s: %s     %s: LUKK" % [Device.label("throw_center"), "FERDIG" if last else "NESTE",
-		Device.label("back")], 0, size.y - 13, DIMMED, size.x)
+	_text(tr("HELP_DONE" if last else "HELP_NEXT") % [Device.label("throw_center"), Device.label("back")], 0, size.y - 13, DIMMED, size.x)
 
 
 func _draw_controls() -> void:
@@ -112,7 +109,7 @@ func _draw_controls() -> void:
 		var y := TOP + i * 21
 		_text(CONTROLS[i][0], LEFT, y + 2)
 		_key(Device.label(CONTROLS[i][1]), 118, y)
-	var status := "HANDKONTROLL FUNNEN" if Device.has_pad() else "HANDKONTROLL VERKAR OGSÅ"
+	var status := "HELP_PAD_FOUND" if Device.has_pad() else "HELP_PAD_WORKS"
 	_text(status, 0, TOP + 130, YELLOW, size.x)
 
 
@@ -133,7 +130,7 @@ func _draw_combos() -> void:
 			# Éi pil står midt i rada, fleire spreier seg i vifte nedanfrå.
 			var start := Vector2(178, y + 7) - direction * 7.0 if directions.size() == 1 else Vector2(178, y + 13)
 			_arrow(start, start + direction * 14.0)
-	_text("TRYKK KNAPPANE HEILT SAMTIDIG", 0, TOP + 130, YELLOW, size.x)
+	_text("HELP_TOGETHER", 0, TOP + 130, YELLOW, size.x)
 
 
 func _draw_pickups() -> void:
@@ -145,11 +142,11 @@ func _draw_pickups() -> void:
 		_text(TIPS[i], 0, TOP + 101 + i * 13, YELLOW, size.x)
 
 
-## width over null gir midtstilt tekst.
+## text kan vere ein nøkkel i ordlista. width over null gir midtstilt tekst.
 func _text(text: String, x: float, y: float, color := Color.WHITE, width := -1.0) -> void:
 	var alignment := HORIZONTAL_ALIGNMENT_CENTER if width > 0.0 else HORIZONTAL_ALIGNMENT_LEFT
 	# draw_string måler frå grunnlinja, difor + 7.
-	draw_string(FONT, Vector2(x, y + 7), text, alignment, width, 8, color)
+	draw_string(FONT, Vector2(x, y + 7), tr(text), alignment, width, 8, color)
 
 
 ## Teikn ein tast, og gje attende x-posisjonen rett etter han.

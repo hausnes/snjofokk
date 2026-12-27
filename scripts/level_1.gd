@@ -10,7 +10,7 @@ class_name Level1
 ## Her stoppar skjermen og bossen kjem. Dei 16 siste rutene er arenaen.
 const LENGTH := 118
 
-const NAME := "SNØSKOGEN"
+const NAME := "LEVEL_1_NAME"
 const GROUND := preload("res://assets/snow.png")
 const NOTICE_COLOR := Color(0.149, 0.133, 0.227)
 const FOOTPRINT_COLOR := Color(0.66, 0.76, 0.88)  # djupe spor i snøen

@@ -118,7 +118,7 @@ func _run() -> void:
 	while main._boss == null and steps < 7000:
 		await physics_frame
 		steps += 1
-	_check(main._boss != null and main._boss.display_name == "OMGANGSSJUKA", "bossen kjem etter %d sekund" % (steps / 60))
+	_check(main._boss != null and main._boss.display_name == "BOSS_3_NAME", "bossen kjem etter %d sekund" % (steps / 60))
 
 	# Omgangane
 	main = await _start(3, true)

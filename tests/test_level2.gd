@@ -95,7 +95,7 @@ func _run() -> void:
 	while main._boss == null and frames < 7000:
 		await physics_frame
 		frames += 1
-	_check(main._boss != null and main._boss.display_name == "OVERPAKKAREN", "bossen kjem etter %d sekund" % (frames / 60))
+	_check(main._boss != null and main._boss.display_name == "BOSS_2_NAME", "bossen kjem etter %d sekund" % (frames / 60))
 
 	# Overpakkaren: berre den opne luka tek skade.
 	main = await _start(true)

@@ -50,7 +50,7 @@ offset_right = 184.0
 offset_bottom = 10.0
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
-text = "DIREKTØR RABATT"
+text = "BOSS_1_NAME"
 horizontal_alignment = 1
 
 [node name="Health" type="ColorRect" parent="BossBar"]
@@ -75,7 +75,7 @@ offset_bottom = 19.0
 scale = Vector2(2, 2)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
-text = "SPELET ER SLUTT"
+text = "RESULT_GAME_OVER"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="Message"]
@@ -84,7 +84,7 @@ offset_right = 160.0
 offset_bottom = 44.0
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
-text = "KAST RETT FRAM FOR NYTT FORSØK"
+text = "HINT_RETRY"
 horizontal_alignment = 1
 
 [node name="MenuHint" type="Label" parent="Message"]
@@ -93,7 +93,7 @@ offset_right = 160.0
 offset_bottom = 56.0
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
-text = "ESC ELLER START FOR MENY"
+text = "HINT_MENU"
 horizontal_alignment = 1
 
 [node name="GiantIcon" type="Sprite2D" parent="."]
@@ -152,7 +152,7 @@ offset_right = 60.0
 offset_bottom = 17.0
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
-text = "PAUSE"
+text = "HUD_PAUSE"
 horizontal_alignment = 1
 
 [node name="Buttons" type="VBoxContainer" parent="Pause"]
@@ -169,7 +169,7 @@ theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
 action_mode = 0
-text = "HALD FRAM"
+text = "HUD_RESUME"
 flat = true
 script = ExtResource("4")
 
@@ -181,7 +181,7 @@ theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
 action_mode = 0
-text = "HJELP"
+text = "MENU_HELP"
 flat = true
 script = ExtResource("4")
 
@@ -193,7 +193,7 @@ theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/focus = SubResource("empty")
 action_mode = 0
-text = "TIL MENYEN"
+text = "HUD_TO_MENU"
 flat = true
 script = ExtResource("4")
 

@@ -36,7 +36,7 @@ func _ready() -> void:
 	$Pause/Buttons/Help.pressed.connect(_show_help)
 	$Pause/Buttons/Menu.pressed.connect(menu_requested.emit)
 	_help.closed.connect(_on_help_closed)
-	Device.pad_connected.connect(show_notice.bind("HANDKONTROLL TILKOPLA"))
+	Device.pad_connected.connect(show_notice.bind(tr("HUD_PAD_CONNECTED")))
 	Device.pad_lost.connect(_on_pad_lost)
 
 
@@ -81,11 +81,11 @@ func _set_paused(value: bool) -> void:
 
 
 func show_score(value: int) -> void:
-	_score.text = "POENG %05d" % value  # same formatering som i Python
+	_score.text = tr("HUD_SCORE") % value  # same formatering som i Python
 
 
 func show_lives(value: int) -> void:
-	_lives.text = "LIV %d" % value
+	_lives.text = tr("HUD_LIVES") % value
 
 
 func show_giants(count: int) -> void:
@@ -129,7 +129,7 @@ func set_notice_color(color: Color) -> void:
 	$Announcement.add_theme_color_override("font_color", color)
 
 
-func show_message(title: String, hint := "KAST RETT FRAM FOR NYTT FORSØK") -> void:
+func show_message(title: String, hint := tr("HINT_RETRY")) -> void:
 	$Message/Title.text = title
 	$Message/Hint.text = hint
 	_message.show()
@@ -144,7 +144,7 @@ func show_result(title: String, hint: String, score: int, level: int) -> void:
 		return
 	_highscores.ask(title, score, level)
 	var rank: int = await _highscores.entered  # ventar på signalet
-	_highscores.show_list(hint + "\nESC ELLER START FOR MENY", rank, false)
+	_highscores.show_list(hint + "\n" + tr("HINT_MENU"), rank, false)
 	_ended = true
 	_wait_left = RESTART_DELAY
 

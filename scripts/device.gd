@@ -11,23 +11,24 @@ signal pad_lost  # kontrollen som var i bruk, fall ut
 enum Kind { KEYBOARD, XBOX, PLAYSTATION, NINTENDO }
 
 const STICK_THRESHOLD := 0.5  # ein slark i stikka skal ikkje telje som bruk
-## Same plassering på kontrollen, men ulike namn på knappane.
+## Same plassering på kontrollen, men ulike namn på knappane. BUTTON_ er nøklar i ordlista.
 const LABELS := {
 	Kind.KEYBOARD: {
-		"move": "PILTASTAR", "throw_left": "Z", "throw_center": "X", "throw_right": "C",
-		"throw_giant": "MELLOMROM", "back": "ESC",
+		"move": "BUTTON_ARROWS", "throw_left": "Z", "throw_center": "X", "throw_right": "C",
+		"throw_giant": "BUTTON_SPACE", "back": "ESC", "language": "L",
 	},
 	Kind.XBOX: {
-		"move": "STIKKE ELLER KRYSS", "throw_left": "X", "throw_center": "A", "throw_right": "B",
-		"throw_giant": "Y", "back": "START",
+		"move": "BUTTON_STICK", "throw_left": "X", "throw_center": "A", "throw_right": "B",
+		"throw_giant": "Y", "back": "START", "language": "LB",
 	},
 	Kind.PLAYSTATION: {
-		"move": "STIKKE ELLER KRYSS", "throw_left": "FIRKANT", "throw_center": "KRYSS",
-		"throw_right": "RUNDING", "throw_giant": "TREKANT", "back": "OPTIONS",
+		"move": "BUTTON_STICK", "throw_left": "BUTTON_SQUARE", "throw_center": "BUTTON_CROSS",
+		"throw_right": "BUTTON_CIRCLE", "throw_giant": "BUTTON_TRIANGLE", "back": "OPTIONS",
+		"language": "L1",
 	},
 	Kind.NINTENDO: {
-		"move": "STIKKE ELLER KRYSS", "throw_left": "Y", "throw_center": "B", "throw_right": "A",
-		"throw_giant": "X", "back": "+",
+		"move": "BUTTON_STICK", "throw_left": "Y", "throw_center": "B", "throw_right": "A",
+		"throw_giant": "X", "back": "+", "language": "L",
 	},
 }
 
@@ -65,7 +66,7 @@ func has_pad() -> bool:
 
 ## Namnet på knappen for ei handling, slik det står på det spelaren brukar.
 func label(action: String) -> String:
-	return LABELS[kind][action]
+	return tr(LABELS[kind][action])  # bokstavar står ikkje i ordlista, og kjem uendra attende
 
 
 ## Rist kontrollen. Ingenting skjer om spelaren brukar tastatur, eller om

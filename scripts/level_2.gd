@@ -9,7 +9,7 @@ class_name Level2
 ## Her stoppar skjermen og bossen kjem. Dei 16 siste rutene er arenaen.
 const LENGTH := 130
 
-const NAME := "GÅVELAGERET"
+const NAME := "LEVEL_2_NAME"
 const GROUND := preload("res://assets/floor.png")
 const NOTICE_COLOR := Color(1, 1, 1)
 const FOOTPRINT_COLOR := Color(0.86, 0.92, 1.0, 0.45)  # snø frå støvlane, som smeltar fort

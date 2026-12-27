@@ -42,9 +42,9 @@ func ask(title: String, score: int, level: int) -> void:
 	for i in 3:
 		_initials[i] = maxi(LETTERS.find(_last_initials[i]), 0)
 	_title.text = title
-	$Entry/Place.text = "NY REKORD! PLASS %d" % (Highscores.rank_for(score) + 1)
+	$Entry/Place.text = tr("SCORES_NEW") % (Highscores.rank_for(score) + 1)
 	$Entry/Score.text = "%05d" % score
-	_hint.text = "OPP OG NED: BOKSTAV\nKAST RETT FRAM: NESTE"
+	_hint.text = tr("SCORES_LETTER_HINT") + "\n" + tr("SCORES_NEXT_HINT")
 	$Entry/Shared.visible = Online.active
 	$Tabs.hide()
 	_rows.hide()
@@ -60,7 +60,7 @@ func ask(title: String, score: int, level: int) -> void:
 func show_list(hint: String, highlight := -1, world := true) -> void:
 	_highlight = highlight
 	_entering = false
-	_title.text = "REKORDAR"
+	_title.text = tr("MENU_HIGHSCORES")
 	_hint.text = hint
 	_entry.hide()
 	_rows.show()
@@ -77,13 +77,13 @@ func _on_online_changed() -> void:
 
 
 func _update_rows() -> void:
-	$Tabs.text = "< HEILE VERDA >" if _world else "< DENNE MASKINA >"
+	$Tabs.text = tr("SCORES_WORLD" if _world else "SCORES_LOCAL")
 	for child in _rows.get_children():
 		child.queue_free()
 	var list := Online.top if _world else Highscores.entries()
 	if _world and list.is_empty() and Online.status != Online.Status.READY:
 		var failed := Online.status == Online.Status.FAILED
-		_add_cell("FÅR IKKJE KONTAKT" if failed else "HENTAR LISTA...", 36, 3, Color.WHITE)
+		_add_cell(tr("SCORES_OFFLINE" if failed else "SCORES_LOADING"), 36, 3, Color.WHITE)
 		return
 	for i in Highscores.MAX_ENTRIES:
 		var filled := i < list.size()
@@ -94,7 +94,7 @@ func _update_rows() -> void:
 		_add_cell(str(i + 1), 14, i, color)
 		_add_cell(list[i].name if filled else ". . .", 34, i, color)
 		_add_cell("%05d" % list[i].score if filled else "00000", 72, i, color)
-		_add_cell("BRETT %d" % list[i].level if filled else "", 112, i, color)
+		_add_cell(tr("SCORES_LEVEL") % list[i].level if filled else "", 112, i, color)
 
 
 func _add_cell(text: String, x: float, row: int, color: Color) -> void:
