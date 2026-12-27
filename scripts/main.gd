@@ -15,8 +15,10 @@ const BELT_SCENE := preload("res://scenes/belt.tscn")
 const LEVELS := {
 	1: preload("res://scripts/level_1.gd"),
 	2: preload("res://scripts/level_2.gd"),
+	3: preload("res://scripts/level_3.gd"),
 }
-## Fiendane, som er like på alle brett. Hindringane står i brettfila.
+## Dei vanlege fiendane. Eit brett kan byte dei ut med eigne i ENEMIES.
+## Hindringane står i brettfila.
 ## Ein Dictionary er som dict i Python.
 const ENEMY_SCENES := {
 	"S": preload("res://scenes/seller.tscn"),
@@ -25,6 +27,7 @@ const ENEMY_SCENES := {
 	"O": preload("res://scenes/tape_roll.tscn"),
 	"L": preload("res://scenes/scanner.tscn"),
 }
+const PUDDLE_SCENE := preload("res://scenes/puddle.tscn")
 const PICKUP_SCENE := preload("res://scenes/pickup.tscn")
 const PICKUPS := {
 	"U": Pickup.Kind.SOCKS,
@@ -40,6 +43,7 @@ const START_Y := 208.0
 const DANCE_SPOT := Vector2(112, 216)  # på skjermen, under sluttmeldinga
 const BOSS_SHARDS := 8  # isbitar frå kvar eksplosjon
 const DRONE_SHARDS := 4
+const PUDDLE_TIME := 5.0
 
 @export var scroll_speed := 30.0  # pikslar per sekund
 ## Hopp rett til bossen når du køyrer denne scena direkte i editoren.
@@ -82,13 +86,15 @@ func _ready() -> void:
 	_player.died.connect(_on_player_died)
 	_player.giants_changed.connect(_hud.show_giants)
 	_player.giant_thrown.connect(_on_bomb_thrown.bind(0, true))
-	_hud.restart_requested.connect(_restart)
+	_hud.restart_requested.connect(_on_restart_requested)
 	_hud.menu_requested.connect(_go_to_menu)
 	_hud.show_lives(lives)
 	_hud.show_score(score)
 
 	_level = LEVELS[level_number]
 	_scenes = ENEMY_SCENES.merged(_level.OBSTACLES)
+	_scenes.merge(_style("ENEMIES", {}), true)  # true: byt ut dei som finst
+	_ground.material = _style("GROUND_MATERIAL", null)
 	_ground.texture = _level.GROUND
 	$Footprints.color = _level.FOOTPRINT_COLOR
 	$Footprints.lifetime = _level.FOOTPRINT_TIME
@@ -100,6 +106,11 @@ func _ready() -> void:
 	if start_at_boss or practice_boss:
 		_camera.position.y = _level_end()
 		_player.position.y += _level_end()
+
+
+## Eit valfritt utsjånadsval frå brettfila, eller standarden om ho ikkje har det.
+func _style(option: String, standard: Variant) -> Variant:
+	return _level.get_script_constant_map().get(option, standard)
 
 
 ## Foreldre køyrer før barna sine, så kameraet er flytta før nissen går.
@@ -173,7 +184,8 @@ func spawn(symbol: String, at: Vector2) -> Node2D:
 		node.collected.connect(_on_pickup_collected)
 	if node is Enemy:
 		node.target = _player
-		node.flyer_thrown.connect(_launch.bind(FLYER_SCENE, _flyers))
+		node.flyer_thrown.connect(_launch.bind(_style("FLYER", FLYER_SCENE), _flyers))
+		node.minion_released.connect(_on_minion_released)
 		node.bomb_thrown.connect(_on_bomb_thrown.bind(DRONE_SHARDS, false))
 		node.defeated.connect(func(points: int) -> void: score += points)
 	_world.add_child(node)
@@ -210,8 +222,8 @@ func _remove_passed() -> void:
 ## Felles for snøballar og lappar. bind() over fyller inn dei to siste
 ## argumenta på førehand, som functools.partial i Python.
 func _launch(start: Vector2, direction: Vector2, scene: PackedScene, parent: Node2D) -> void:
-	Sound.play("throw" if scene == SNOWBALL_SCENE else "flyer")
 	var projectile: Projectile = scene.instantiate()
+	Sound.play(projectile.sound)
 	projectile.direction = direction
 	projectile.splashed.connect(_splash)
 	projectile.position = parent.to_local(start)
@@ -248,6 +260,15 @@ func _find_free_spot() -> Vector2:
 	return Vector2(SCREEN.x / 2.0, _camera.position.y + START_Y)
 
 
+## Spelaren vil vidare. Har neste brett ein prolog, kjem han fyrst.
+func _on_restart_requested() -> void:
+	if _won and not practice_boss and LEVELS.has(level_number + 1):
+		var prologue: Array = LEVELS[level_number + 1].get_script_constant_map().get("PROLOGUE", [])
+		if not prologue.is_empty():
+			await _hud.play_story(prologue)
+	_restart()
+
+
 ## Etter eit tap startar same brett på nytt. Etter siger ventar neste brett.
 func _restart() -> void:
 	if _won and not practice_boss:
@@ -279,8 +300,9 @@ func _start_boss() -> void:
 	_boss.arena = Rect2(_camera.position, SCREEN)
 	_boss.target = _player
 	_boss.position = _camera.position + Vector2(SCREEN.x / 2.0, -40)
-	_boss.flyer_thrown.connect(_launch.bind(FLYER_SCENE, _flyers))
-	_boss.bomb_thrown.connect(_on_bomb_thrown.bind(BOSS_SHARDS, false))
+	_boss.flyer_thrown.connect(_launch.bind(_style("BOSS_FLYER", FLYER_SCENE), _flyers))
+	_boss.bomb_thrown.connect(_on_bomb_thrown.bind(_style("BOSS_SHARDS", BOSS_SHARDS), false))
+	_boss.announced.connect(_hud.announce)
 	_boss.gift_dropped.connect(_launch.bind(Vector2.DOWN, GIFT_SCENE, _flyers))
 	_boss.minion_released.connect(_on_minion_released)
 	_boss.health_changed.connect(_hud.show_boss_health)
@@ -293,7 +315,8 @@ func _start_boss() -> void:
 ## Brukt av bossen, dronane og nissen. friendly er sann når nissen kastar.
 func _on_bomb_thrown(from: Vector2, to: Vector2, flight_time: float, shards: int, friendly: bool) -> void:
 	Sound.play("bomb")
-	var bomb: GiantSnowball = GIANT_SNOWBALL_SCENE.instantiate()
+	var scene: PackedScene = GIANT_SNOWBALL_SCENE if friendly else _style("BOMB", GIANT_SNOWBALL_SCENE)
+	var bomb: GiantSnowball = scene.instantiate()
 	var parent := _snowballs if friendly else _flyers
 	bomb.position = parent.to_local(to)
 	bomb.friendly = friendly
@@ -307,7 +330,12 @@ func _on_bomb_landed(at: Vector2, shards: int, friendly: bool) -> void:
 	_explode(at, true, friendly)
 	for i in shards:
 		# TAU er 2 * PI, altså ein heil runde.
-		_launch(at, Vector2.from_angle(TAU * i / shards), SHARD_SCENE, _flyers)
+		_launch(at, Vector2.from_angle(TAU * i / shards), _style("SHARD", SHARD_SCENE), _flyers)
+	if not friendly and _style("PUDDLES", false):
+		var puddle: Puddle = PUDDLE_SCENE.instantiate()
+		puddle.position = at
+		puddle.lifetime = PUDDLE_TIME
+		_world.add_child(puddle)
 
 
 func _explode(at: Vector2, dangerous: bool, friendly := false) -> void:
@@ -317,8 +345,12 @@ func _explode(at: Vector2, dangerous: bool, friendly := false) -> void:
 	blast.dangerous = dangerous
 	blast.friendly = friendly
 	blast.position = at
+	var color := Color(0.62, 0.77, 0.9)
+	if not friendly:
+		color = _style("SPLASH_COLOR", color)
+		blast.modulate = _style("BLAST_TINT", Color.WHITE)
 	_world.add_child(blast)
-	_splash(at, Vector2.ZERO, Color(0.62, 0.77, 0.9), 28)
+	_splash(at, Vector2.ZERO, color, 28)
 
 	# Rist kameraet. offset flyttar biletet utan å flytte noden.
 	var shake := create_tween()
@@ -357,7 +389,7 @@ func _on_boss_gone() -> void:
 	elif LEVELS.has(level_number + 1):
 		_hud.show_message("BRETT %d KLART!" % level_number, "KAST RETT FRAM FOR NESTE BRETT")
 	else:
-		await _hud.play_ending()
+		await _hud.play_story(Story.ENDING)
 		_show_result("JULA ER REDDA!", "KAST RETT FRAM FOR NYTT SPEL")
 
 
@@ -369,8 +401,11 @@ func _show_result(title: String, hint: String) -> void:
 		_hud.show_result(title, hint, score, level_number)
 
 
-## Hjelparar frå bossen gir ikkje poeng, elles kunne ein samle i det uendelege.
+## Hjelparar frå bossen, og små virus, gir ikkje poeng. Elles kunne ein samle i
+## det uendelege.
 func _on_minion_released(symbol: String, at: Vector2) -> void:
+	if _player.invincible:
+		return  # bossen er slått, så ingen nye fiendar
 	var minion: Enemy = spawn(symbol, at)
 	minion.points = 0
 

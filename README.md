@@ -27,7 +27,7 @@ godot --editor --path .   # opne prosjektet i editoren (F5 startar spelet, Cmd+B
 
 Handkontrollar blir oppdaga automatisk, òg om du koplar dei til undervegs. Knappenamna i hjelpa følgjer det du brukte sist: tastatur, Xbox, PlayStation eller Nintendo. Fell kontrollen ut, går spelet i pause. I nettlesaren må du trykkje på ein knapp før han blir synleg for spelet.
 
-I menyen vel du med piltastar og Enter eller X, og går attende med Esc. **Øving** lèt deg gå rett til brett 2 eller ein boss, og lyd og vibrasjon ligg under **Innstillingar**. Mus og handkontroll verkar òg.
+I menyen vel du med piltastar og Enter eller X, og går attende med Esc. **Øving** lèt deg gå rett til brett 2, brett 3 eller ein boss, og lyd og vibrasjon ligg under **Innstillingar**. Mus og handkontroll verkar òg.
 
 Hald inne for å kaste fleire. Trykk knappane omtrent samtidig (innan 0,08 sekund) for kombinasjonar. Elles gjeld den siste knappen du trykte:
 
@@ -80,6 +80,11 @@ Dei åtte beste resultata blir lagra med tre initialar. Pil opp og ned byter bok
 | Robotnisse | 3 | 300 | Stoppar, ristar og spring rett mot deg. Tre stoppar han |
 | Teiprull (brett 2) | 2 | 150 | Rullar fort og sprett i veggar og hyller |
 | Skannar (brett 2) | 2 | 200 | Siktar med stipla linje og skyt laser. Hyller og esker stoppar strålen |
+| Basill (brett 3) | 1 | 100 | Bøyer seg bakover og nys snørr |
+| Spydrone (brett 3) | 2 | 300 | Hiv gørr som blir til ein sleip dam |
+| Virus (brett 3) | 3 | 350 | Spring som robotnissen, og deler seg i to når du slår det |
+| Dorull (brett 3) | 2 | 200 | Som teiprullen |
+| Febertermometer (brett 3) | 2 | 250 | Som skannaren. Strålen kjem når kvikksølvet er på topp |
 
 ### Ting å plukke opp
 
@@ -116,6 +121,24 @@ Under halv helse kastar han fleire lappar og snøballar, og alt går fortare. Ek
 | Teiprullar | Skyt dei eller vik unna. Dei gir ikkje poeng her |
 
 Under halv helse snur han samlebanda heile tida og set opp farten på dei.
+
+### Brett 3: Feberdraumen
+
+Nissen har feber, og fiendane er sjuke versjonar av dei han alt har møtt. I dei grøne dammane får han dårleg grep.
+
+**Omgangssjuka** kjem i tre omgangar, éin for kvar tredel av helsa. Ho tek berre skade når munnen er **open**.
+
+| Angrep | Slik unngår du det |
+|---|---|
+| Klattar i vifte | Stå i opninga. Neste bølgje er forskyvd |
+| Gørr i boge | Gå ut av ringen, og pass deg for dammen etterpå |
+| Køyretur | Ho følgjer kanten, så midten av golvet er trygg |
+| Dorullar | Skyt dei, eller hald avstand |
+| Begge endar | Gå ut av det raude feltet. Strålen tek éi side om gongen, medan toalettet syg deg til seg |
+
+Eit brett kan byte ut fiendar, kast og eksplosjonar med eigne konstantar i brettfila (`ENEMIES`, `FLYER`, `BOMB` og fleire i `level_3.gd`). `_style()` i `main.gd` brukar standarden når konstanten manglar. Fleire av fiendane er difor berre ei ny scene med eit gammalt skript. Golvet bølgjer med ein liten shader, `assets/fever.gdshader`.
+
+Nytt brett tyder òg nye tak for brett og poeng i `firestore.rules`. Dei må publiserast i Firebase-konsollen før spelet.
 
 ## Filene
 
@@ -287,7 +310,9 @@ godot --headless --fixed-fps 60 --script tests/test_reactions.gd
 godot --headless --fixed-fps 60 --script tests/test_gamepad.gd
 godot --headless --fixed-fps 60 --script tests/test_online.gd
 godot --headless --fixed-fps 60 --script tests/test_story.gd
+godot --headless --fixed-fps 60 --script tests/test_level3.gd
 python3 tools/lag_grafikk.py                           # krev Pillow
+python3 tools/lag_brett3.py    # grafikken til brett 3
 python3 tools/lag_nisse.py                             # krev Pillow
 python3 tools/lag_lyd.py
 ```
@@ -348,3 +373,4 @@ Oppsettet av Godot og testane er felles for begge arbeidsflytane, og ligg i `.gi
 - [x] Boss: Direktør Rabatt, med stoppa skrolling
 - [x] Lyd, musikk og meny
 - [x] Brett 2: Gåvelageret, med samleband og Overpakkaren
+- [x] Brett 3: Feberdraumen, med Omgangssjuka

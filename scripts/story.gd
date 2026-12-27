@@ -15,6 +15,11 @@ const INTRO := [
 	["DIREKTØR RABATT VILLE SELJE HEILE JULA. PÅ TILBOD!", "_page_villains"],
 	["NISSEN HADDE INGEN PLAN. MEN HAN HADDE SNØ. MYKJE SNØ.", "_page_enough"],
 ]
+## Mellom brett 2 og 3
+const FEVER := [
+	["ENDELEG FERIE. DET VAR DETTE KROPPEN HADDE VENTA PÅ.", "_page_sick"],
+	["NISSEN SOVNA MED 40 I FEBER, OG DÅ BYRJA DRAUMEN.", "_page_fever"],
+]
 const ENDING := [
 	["SNØSKOGEN VART STILLE ATT, OG KAKAOEN VAR VARM.", "_page_peace"],
 	["GOD JOL! (TILBODET GJELD UT VEKA)", "_page_last_flyer"],
@@ -32,10 +37,12 @@ const DIRECTOR := preload("res://assets/boss.png")
 const SELLER := preload("res://assets/seller.png")
 const ROBOT := preload("res://assets/robot.png")
 const SNOWBALL := preload("res://assets/giant_snowball.png")
+const GERM := preload("res://assets/germ.png")
+const VIRUS := preload("res://assets/virus.png")
 const FONT := preload("res://assets/font.fnt")
 
 ## Bileta i story_nisse.png
-enum Pose { SLEEP, AWAKE, ANGRY, LIFT, THROW, HAPPY }
+enum Pose { SLEEP, AWAKE, ANGRY, LIFT, THROW, HAPPY, SICK }
 
 const SEAT := Vector2(112, 128)  # midten av nissen når han sit
 const NOSE := SEAT + Vector2(0, -3)
@@ -215,6 +222,39 @@ func _throw_at_screen() -> void:
 	tween.tween_callback(Sound.play.bind("explosion")).set_delay(0.6)
 
 
+func _page_sick() -> void:
+	_add_forest()
+	_add_nisse(Pose.HAPPY)
+	_add_steam()
+	_at(2.4, func():
+		_nisse.frame = Pose.SICK
+		Sound.play("burp"))
+	_at(3.9, Sound.play.bind("sneeze"))
+
+
+## Alt blir rosa, og bacillar og virus svever rundt den sovande nissen.
+func _page_fever() -> void:
+	_add_forest()
+	_add_nisse(Pose.SICK)
+	_breathe()
+	var haze := ColorRect.new()
+	haze.color = Color(0.89, 0.38, 0.59, 0.0)
+	haze.size = Vector2(224, 188)
+	_stage.add_child(haze)
+	haze.create_tween().tween_property(haze, "color:a", 0.55, 2.5)
+	for i in 6:
+		var is_germ := i % 2 == 0
+		var bug := _sprite(GERM if is_germ else VIRUS, SEAT, 5 if is_germ else 3)
+		bug.scale = Vector2.ZERO
+		var angle := TAU * i / 6
+		var tween := bug.create_tween()
+		tween.tween_interval(1.0 + i * 0.25)
+		tween.tween_property(bug, "scale", Vector2.ONE, 0.3)
+		tween.parallel().tween_method(func(t: float):
+			bug.position = SEAT + Vector2(0, -10) + Vector2(cos(angle + t), sin(angle + t) * 0.6) * minf(t * 60.0, 66.0),
+			0.0, 5.0, 5.0)
+
+
 func _page_peace() -> void:
 	_add_forest()
 	_add_nisse(Pose.HAPPY)
@@ -239,7 +279,7 @@ func _add_forest() -> void:
 
 func _add_nisse(pose: Pose) -> void:
 	_sprite(STUMP, SEAT + Vector2(0, 24))
-	_nisse = _sprite(NISSE, SEAT, 6, 1, pose)
+	_nisse = _sprite(NISSE, SEAT, 7, 1, pose)
 
 
 func _breathe() -> void:

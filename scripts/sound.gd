@@ -6,8 +6,9 @@ extends Node
 const EFFECTS: Array[String] = [
 	"throw", "flyer", "hit", "clink", "boss_hit", "hurt", "explosion", "bomb",
 	"warning", "menu_move", "menu_select", "win", "game_over", "pickup", "laser",
+	"sneeze", "splat", "burp", "flush",
 ]
-const SONGS: Array[String] = ["menu", "level", "boss", "level2", "boss2"]
+const SONGS: Array[String] = ["menu", "level", "boss", "level2", "boss2", "level3", "boss3"]
 const MUSIC_VOLUME_DB := -8.0
 const MIN_GAP_MS := 40  # ni lappar på likt skal gje éin lyd, ikkje ni
 ## user:// er ei eiga mappe for spelet, utanfor prosjektet.

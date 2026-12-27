@@ -28,8 +28,10 @@ func _ready() -> void:
 	$Buttons/Story.pressed.connect(_show_story)
 	$Buttons/Settings.pressed.connect(_open_submenu.bind($SettingsButtons))
 	$PracticeButtons/Level2.pressed.connect(_start.bind(2, false))
+	$PracticeButtons/Level3.pressed.connect(_start.bind(3, false))
 	$PracticeButtons/Boss1.pressed.connect(_start.bind(1, true))
 	$PracticeButtons/Boss2.pressed.connect(_start.bind(2, true))
+	$PracticeButtons/Boss3.pressed.connect(_start.bind(3, true))
 	for submenu in [$PracticeButtons, $SettingsButtons]:
 		submenu.get_node("Back").pressed.connect(_close_submenu)
 	$Buttons/Highscores.pressed.connect(_show_highscores)

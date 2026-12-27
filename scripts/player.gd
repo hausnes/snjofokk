@@ -22,6 +22,7 @@ signal died
 @export var combo_window := 0.08
 
 const MARGIN := Vector2(8, 10)  # halve storleiken på figuren
+const SLIPPERY_GRIP := 150.0  # så fort farten kan endre seg i ein sleip dam
 const MAX_LEVEL := 2  # så mange sokkar og vottar har effekt
 const SPEED_PER_LEVEL := 18.0
 const COOLDOWN_PER_LEVEL := 0.045
@@ -49,6 +50,8 @@ var has_kicksled := false:
 
 var invincible := false  # sann når bossen er slått
 var belt_push := Vector2.ZERO  # sett av samlebandet nissen står på
+var slippery := false  # sett av dammen nissen står i
+var _glide := Vector2.ZERO  # farten nissen gav seg sjølv sist
 var _invulnerable_left := 0.0
 var _cooldown_left := 0.0
 var _celebrating := false
@@ -78,7 +81,11 @@ func _move(delta: float) -> void:
 	# over 1, så det går ikkje fortare på skrå.
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	# Nissen følgjer kameraet, så han står i ro på skjermen utan tastetrykk.
-	var step := direction * (speed + sock_level * SPEED_PER_LEVEL) * delta + Vector2.UP * scroll_step
+	var wanted := direction * (speed + sock_level * SPEED_PER_LEVEL)
+	# I ein sleip dam heng den gamle farten i. Elles lystrar nissen med ein gong.
+	_glide = _glide.move_toward(wanted, SLIPPERY_GRIP * delta) if slippery else wanted
+	slippery = false
+	var step := _glide * delta + Vector2.UP * scroll_step
 	step += belt_push * delta
 	belt_push = Vector2.ZERO  # bandet set han på nytt så lenge nissen står der
 	# Avgrens målet til skjermen FØR flyttinga. Å flytte han etterpå kunne ha

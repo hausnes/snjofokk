@@ -239,6 +239,22 @@ alignment = 0
 action_mode = 0
 script = ExtResource("7")
 
+[node name="Level3" type="Button" parent="PracticeButtons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "BRETT 3: FEBERDRAUMEN"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
 [node name="Boss1" type="Button" parent="PracticeButtons"]
 layout_mode = 2
 theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
@@ -266,6 +282,22 @@ theme_override_styles/normal = SubResource("empty")
 theme_override_styles/hover = SubResource("empty")
 theme_override_styles/pressed = SubResource("empty")
 text = "BOSS 2: OVERPAKKAREN"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="Boss3" type="Button" parent="PracticeButtons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "BOSS 3: OMGANGSSJUKA"
 flat = true
 alignment = 0
 action_mode = 0

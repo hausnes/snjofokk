@@ -125,6 +125,17 @@ theme_override_font_sizes/font_size = 8
 text = ""
 horizontal_alignment = 1
 
+[node name="Announcement" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+offset_top = 122.0
+offset_right = 112.0
+offset_bottom = 142.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 2
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
 [node name="Pause" type="ColorRect" parent="."]
 visible = false
 offset_left = 52.0

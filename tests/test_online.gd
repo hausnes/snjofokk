@@ -181,17 +181,23 @@ func _run() -> void:
 
 	# Taket i reglane må halde for det beste som er mogleg.
 	var best := 0
-	for level in [load("res://scripts/level_1.gd"), load("res://scripts/level_2.gd")]:
+	var main_script = load("res://scripts/main.gd")
+	for level in main_script.LEVELS.values():
+		var enemies: Dictionary = main_script.ENEMY_SCENES.duplicate()
+		enemies.merge(level.get_script_constant_map().get("ENEMIES", {}), true)
 		for line in level.ROWS:
 			for symbol in line[1]:
-				if load("res://scripts/main.gd").ENEMY_SCENES.has(symbol):
-					var enemy: Node = load("res://scripts/main.gd").ENEMY_SCENES[symbol].instantiate()
+				if enemies.has(symbol):
+					var enemy: Node = enemies[symbol].instantiate()
 					best += enemy.points
 					enemy.free()
 		var boss: Node = level.BOSS.instantiate()
 		best += boss.points
 		boss.free()
-	var rule := RegEx.create_from_string("score <= (\\d+)").search(FileAccess.get_file_as_string("res://firestore.rules"))
+	var rules := FileAccess.get_file_as_string("res://firestore.rules")
+	var max_level := RegEx.create_from_string("level <= (\\d+)").search(rules)
+	_check(int(max_level.get_string(1)) == main_script.LEVELS.size(), "reglane kjenner alle bretta")
+	var rule := RegEx.create_from_string("score <= (\\d+)").search(rules)
 	print("      beste moglege: ", best)
 	_check(best <= int(rule.get_string(1)), "taket i firestore.rules er høgt nok")
 

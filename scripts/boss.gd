@@ -13,6 +13,7 @@ signal minion_released(symbol: String, at: Vector2)
 signal health_changed(ratio: float)
 signal defeated(points: int)
 signal burst(at: Vector2)  # små eksplosjonar når han går i lufta
+signal announced(text: String)  # kort melding på skjermen
 signal gone  # heilt ferdig
 
 @export var display_name := ""

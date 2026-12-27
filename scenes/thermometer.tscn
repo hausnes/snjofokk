@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/thermometer.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/thermometer.png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(14, 20)
+
+[node name="Thermometer" type="CharacterBody2D"]
+collision_layer = 4
+motion_mode = 1
+script = ExtResource("1")
+interval = 2.1
+health = 2
+points = 250
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+hframes = 4
+texture = ExtResource("2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource("shape")

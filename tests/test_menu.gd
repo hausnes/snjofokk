@@ -93,6 +93,7 @@ func _run() -> void:
 	await _tap(KEY_DOWN)
 	await _tap(KEY_ENTER)
 	await _tap(KEY_DOWN)
+	await _tap(KEY_DOWN)
 	await _tap(KEY_ENTER)
 	_check(current_scene.name == "Main" and current_scene._boss != null, "øving startar hos bossen")
 	_check(sound._music.stream == sound._songs["boss"], "bossmusikk")

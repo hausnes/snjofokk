@@ -204,6 +204,54 @@ F5:1 D5:1 G5:1 D5:1 Ab5:1 D5:1 A5:2  | C#5:1 E5:1 G5:1 Bb5:1 A5:4
 BOSS2_CHORDS = "Dm Dm Gm A Bb C Dm A"
 
 
+# Feberdraumen: sjangler opp og ned i halvtonar.
+LEVEL3 = """
+A4:2 Bb4:1 B4:1 C5:2 B4:1 Bb4:1      | A4:2 E5:2 Eb5:1 D5:1 C5:2
+D5:2 Eb5:1 E5:1 F5:2 E5:1 Eb5:1      | D5:2 A5:2 Ab5:1 G5:1 F5:2
+G5:3 F#5:1 F5:2 E5:2                 | Eb5:3 D5:1 C5:2 Bb4:2
+A4:1 C5:1 E5:2 G#5:1 A5:1 E5:2       | C#5:2 E5:1 G5:1 A4:4
+F5:2 E5:1 F5:1 A5:2 F5:2             | E5:2 D#5:1 E5:1 G5:2 E5:2
+D5:2 C#5:1 D5:1 F5:2 D5:2            | C5:2 B4:1 C5:1 E5:4
+Bb4:2 D5:1 F5:1 A5:1 G5:1 F5:2       | G4:2 Bb4:1 D5:1 F5:1 E5:1 D5:2
+E5:1 F5:1 E5:1 Eb5:1 E5:2 C5:2       | C#5:1 D5:1 C#5:1 C5:1 A4:4
+"""
+LEVEL3_CHORDS = "Am Am Dm Dm C Eb Am A F C Dm Am Bb Gm Am A"
+
+# Omgangssjuka: ein polka som ikkje veit å gje seg.
+BOSS3 = """
+G5:1 D5:1 G5:1 D5:1 Bb5:1 A5:1 G5:2   | F#5:1 D5:1 F#5:1 D5:1 A5:1 G5:1 F#5:2
+G5:1 Bb5:1 A5:1 G5:1 F5:1 Eb5:1 D5:2  | Eb5:1 D5:1 C5:1 Bb4:1 A4:2 D5:2
+Bb5:1 F5:1 Bb5:1 F5:1 D6:1 C6:1 Bb5:2 | A5:1 F5:1 A5:1 F5:1 C6:1 Bb5:1 A5:2
+G5:1 G#5:1 A5:1 Bb5:1 B5:1 C6:1 C#6:2 | D6:2 A5:1 F#5:1 D5:4
+"""
+BOSS3_CHORDS = "Gm D Gm Cm Bb F Gm D"
+
+
+def make_fever_effects() -> None:
+    b = silence(0.32)  # a-TSJO!
+    add_tone(b, 0, 0.09, 420, 0.25, "triangle", 620)
+    add_noise(b, 0.09, 0.22, 0.9, 2, 7, 3)
+    add_tone(b, 0.09, 0.12, 700, 0.35, "pulse", 260)
+    save("sneeze", b, 0.5)
+
+    b = silence(0.26)  # klask
+    add_noise(b, 0, 0.1, 0.8, 9, 22)
+    add_tone(b, 0.02, 0.22, 210, 0.6, "sine", 70)
+    save("splat", b, 0.5)
+
+    b = silence(0.75)  # brekning: grov tone som skjelv nedover
+    for i in range(9):
+        add_tone(b, i * 0.07, 0.09, 150 - i * 7 + (i % 2) * 28, 0.5, "pulse", decay=1)
+    add_noise(b, 0.1, 0.6, 0.25, 12, 26, 2)
+    save("burp", b, 0.6)
+
+    b = silence(1.9)  # toalettet blir trekt ned
+    add_noise(b, 0, 1.4, 0.8, 2, 16, 1.2)
+    for i in range(7):
+        add_tone(b, 1.0 + i * 0.12, 0.12, 170 - i * 9, 0.4, "sine", 330 - i * 20, 1)
+    save("flush", b, 0.55)
+
+
 def make_song(name, melody, chords, bpm, lead, drums=True, driving=False, peak=0.6):
     eighth = 60 / bpm / 2
     chords = chords.split()
@@ -272,4 +320,7 @@ if __name__ == "__main__":
     laser = silence(0.3)
     add_tone(laser, 0, 0.28, 1500, 0.5, "pulse", 220, 2)
     save("laser", laser, 0.45)
+    make_fever_effects()
+    make_song("music_level3", LEVEL3, LEVEL3_CHORDS, 108, "triangle")
+    make_song("music_boss3", BOSS3, BOSS3_CHORDS, 156, "square", driving=True)
     print("Lagra lyd i", OUT)

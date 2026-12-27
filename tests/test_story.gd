@@ -89,7 +89,7 @@ func _run() -> void:
 
 	# Avslutninga, og så rekorden
 	load("res://scripts/highscores.gd").path = "user://test_story_scores.json"
-	load("res://scripts/main.gd").level_number = 2
+	load("res://scripts/main.gd").level_number = 3
 	change_scene_to_file("res://scenes/main.tscn")
 	await _wait(5)
 	var main := current_scene

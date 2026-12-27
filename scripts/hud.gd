@@ -50,10 +50,10 @@ func _fade_in() -> void:
 	tween.tween_callback(white.queue_free)
 
 
-## Avslutninga etter siste boss. Bruk await for å vente til ho er ferdig.
-func play_ending() -> void:
+## Historie mellom brett eller etter siste boss. Bruk await for å vente på slutten.
+func play_story(pages: Array) -> void:
 	Sound.play_music("menu")
-	await $Story.play(Story.ENDING)
+	await $Story.play(pages)
 
 
 func _show_help() -> void:
@@ -102,6 +102,18 @@ func show_notice(text: String) -> void:
 	_notice_tween.tween_property(_notice, "modulate:a", 0.0, 0.5).set_delay(1.8)
 
 
+## Stor tekst midt på skjermen, til dømes når bossen byrjar ein ny omgang.
+func announce(text: String) -> void:
+	var label: Label = $Announcement
+	label.text = text
+	label.modulate.a = 1.0
+	var tween := label.create_tween()
+	for i in 3:  # blink
+		tween.tween_property(label, "modulate:a", 0.2, 0.0).set_delay(0.2)
+		tween.tween_property(label, "modulate:a", 1.0, 0.0).set_delay(0.1)
+	tween.tween_property(label, "modulate:a", 0.0, 0.4).set_delay(0.6)
+
+
 ## ratio går frå 1 (full helse) til 0.
 func show_boss_health(ratio: float) -> void:
 	_boss_bar.visible = ratio > 0.0
@@ -114,6 +126,7 @@ func set_boss_name(text: String) -> void:
 
 func set_notice_color(color: Color) -> void:
 	_notice.add_theme_color_override("font_color", color)
+	$Announcement.add_theme_color_override("font_color", color)
 
 
 func show_message(title: String, hint := "KAST RETT FRAM FOR NYTT FORSØK") -> void:

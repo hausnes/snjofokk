@@ -20,10 +20,10 @@ service cloud.firestore {
         && request.resource.data.name.matches('[A-ZÆØÅ]{3}')
         && request.resource.data.level is int
         && request.resource.data.level >= 1
-        && request.resource.data.level <= 2
+        && request.resource.data.level <= 3
         && request.resource.data.score is int
         && request.resource.data.score > 0
-        && request.resource.data.score <= 24000
+        && request.resource.data.score <= 42000
         && request.resource.data.time == request.time;
     }
   }

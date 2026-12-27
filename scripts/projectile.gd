@@ -9,6 +9,7 @@ extends Area2D
 signal splashed(at: Vector2, direction: Vector2, color: Color)
 
 @export var speed := 220.0
+@export var sound := "flyer"  # spelt når det blir kasta
 @export var splash_color := Color(0.62, 0.77, 0.9)
 
 var direction := Vector2.UP

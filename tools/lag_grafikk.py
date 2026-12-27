@@ -228,13 +228,13 @@ def add_outline(image: Image.Image) -> Image.Image:
 
 
 def make_story_nisse() -> Image.Image:
-    """Nissen framanfrå, til historia: søv, vaken, sint, løftar ball, kastar, nøgd."""
+    """Nissen framanfrå, til historia: søv, vaken, sint, løftar ball, kastar, nøgd, sjuk."""
     width, height = 56, 60
-    sheet = Image.new("RGBA", (width * 6, height))
-    for index, pose in enumerate(("sleep", "awake", "angry", "lift", "throw", "happy")):
+    sheet = Image.new("RGBA", (width * 7, height))
+    for index, pose in enumerate(("sleep", "awake", "angry", "lift", "throw", "happy", "sick")):
         image = Image.new("RGBA", (width, height))
         pen = ImageDraw.Draw(image)
-        sitting = pose in ("sleep", "awake", "happy")
+        sitting = pose in ("sleep", "awake", "happy", "sick")
         # Bukse og støvlar. Når han sit, stikk beina fram og er kortare.
         for x in (20, 30):
             top, bottom = (43, 52) if sitting else (43, 55)
@@ -247,7 +247,7 @@ def make_story_nisse() -> Image.Image:
             pen.line((x, 41, x + 2, 39), fill=PALETTE["y"])
             pen.line((x + 2, 39, x + 4, 41), fill=PALETTE["y"])
         # Hovud og skjegg
-        pen.ellipse((18, 13, 38, 31), fill=PALETTE["h"])
+        pen.ellipse((18, 13, 38, 31), fill=(166, 200, 110, 255) if pose == "sick" else PALETTE["h"])
         pen.ellipse((17, 22, 39, 38), fill=PALETTE["w"])
         pen.polygon(((22, 34), (34, 34), (28, 42)), fill=PALETTE["w"])
         pen.line((24, 36, 27, 39), fill=PALETTE["i"])
@@ -278,6 +278,11 @@ def make_story_nisse() -> Image.Image:
             pen.rectangle((27, 30, 29, 32), fill=PALETTE["d"])
         elif pose in ("angry", "lift", "throw"):
             pen.line((26, 31, 30, 31), fill=PALETTE["d"])
+        elif pose == "sick":  # matt blikk og febertermometer i munnen
+            for x in (22, 31):
+                pen.line((x, 20, x + 3, 20), fill=PALETTE["k"])
+            pen.line((29, 31, 38, 27), fill=PALETTE["t"], width=2)
+            pen.rectangle((37, 26, 39, 28), fill=PALETTE["r"])
         elif pose == "happy":
             pen.line((25, 29, 31, 29), fill=PALETTE["d"])
             pen.line((26, 30, 30, 30), fill=PALETTE["d"])

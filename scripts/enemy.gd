@@ -5,6 +5,7 @@ extends CharacterBody2D
 
 signal flyer_thrown(start_position: Vector2, direction: Vector2)
 signal bomb_thrown(from: Vector2, to: Vector2, flight_time: float)
+signal minion_released(symbol: String, at: Vector2)
 signal defeated(points: int)
 
 @export var health := 1
