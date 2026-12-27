@@ -27,7 +27,7 @@ godot --editor --path .   # opne prosjektet i editoren (F5 startar spelet, Cmd+B
 
 Handkontrollar blir oppdaga automatisk, òg om du koplar dei til undervegs. Knappenamna i hjelpa følgjer det du brukte sist: tastatur, Xbox, PlayStation eller Nintendo. Fell kontrollen ut, går spelet i pause. I nettlesaren må du trykkje på ein knapp før han blir synleg for spelet.
 
-I menyen vel du med piltastar og Enter eller X. Mus og handkontroll verkar òg.
+I menyen vel du med piltastar og Enter eller X, og går attende med Esc. **Øving** lèt deg gå rett til brett 2 eller ein boss, og lyd og vibrasjon ligg under **Innstillingar**. Mus og handkontroll verkar òg.
 
 Hald inne for å kaste fleire. Trykk knappane omtrent samtidig (innan 0,08 sekund) for kombinasjonar. Elles gjeld den siste knappen du trykte:
 

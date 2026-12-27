@@ -36,15 +36,25 @@ func _run() -> void:
 	_check(sound._music.stream == sound._songs["menu"], "menymusikk")
 
 	# Slå musikken av og på att, så innstillingane til brukaren er uendra.
-	for i in 6:
+	for i in 4:
 		await _tap(KEY_DOWN)
 	var before: bool = sound.is_enabled("Music")
+	await _tap(KEY_ENTER)
+	_check(current_scene.get_node("SettingsButtons").visible and not current_scene.get_node("Buttons").visible,
+		"innstillingar er ein undermeny")
 	await _tap(KEY_ENTER)
 	_check(sound.is_enabled("Music") != before, "musikkvalet verkar")
 	await _tap(KEY_ENTER)
 	_check(sound.is_enabled("Music") == before, "musikkvalet er sett attende")
 
-	for i in 6:
+	await _tap(KEY_ESCAPE)
+	_check(root.gui_get_focus_owner().name == "Settings", "Esc går attende til same val")
+	await _tap(KEY_ENTER)
+	await _tap(KEY_DOWN)
+	await _tap(KEY_DOWN)
+	await _tap(KEY_ENTER)
+	_check(current_scene.get_node("Buttons").visible, "Attende lukkar undermenyen")
+	for i in 4:
 		await _tap(KEY_UP)
 	await _tap(KEY_X)
 	_check(current_scene.name == "Main" and current_scene._boss == null, "X startar nytt spel")
@@ -69,6 +79,7 @@ func _run() -> void:
 
 	await _tap(KEY_DOWN)
 	await _tap(KEY_ENTER)
+	await _tap(KEY_ENTER)
 	_check(current_scene._ground.texture == load("res://assets/floor.png"), "start på brett 2")
 	await _tap(KEY_ESCAPE)
 	await _tap(KEY_DOWN)
@@ -76,6 +87,7 @@ func _run() -> void:
 	await _tap(KEY_ENTER)
 
 	await _tap(KEY_DOWN)
+	await _tap(KEY_ENTER)
 	await _tap(KEY_DOWN)
 	await _tap(KEY_ENTER)
 	_check(current_scene.name == "Main" and current_scene._boss != null, "øving startar hos bossen")

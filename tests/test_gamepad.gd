@@ -51,7 +51,7 @@ func _run() -> void:
 
 	change_scene_to_file("res://scenes/menu.tscn")
 	await _wait(5)
-	for i in 5:
+	for i in 3:
 		await _tap(JOY_BUTTON_DPAD_DOWN)
 	_check(device.kind == kinds.XBOX, "bytte til kontroll ved fyrste trykk")
 	await _tap(JOY_BUTTON_A)
@@ -67,7 +67,7 @@ func _run() -> void:
 	await _wait(20)
 	await _tap(JOY_BUTTON_B)
 	_check(not help.visible and current_scene.name == "Menu", "B lukkar òg")
-	for i in 5:
+	for i in 3:
 		await _tap(JOY_BUTTON_DPAD_UP)
 	await _tap(JOY_BUTTON_A)
 	await _wait(5)

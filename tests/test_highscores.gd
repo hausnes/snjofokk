@@ -88,7 +88,7 @@ func _run() -> void:
 	# Menyen
 	change_scene_to_file("res://scenes/menu.tscn")
 	await _wait(5)
-	for i in 4:
+	for i in 2:
 		await _tap(KEY_DOWN)
 	await _tap(KEY_X)
 	await _wait(20)

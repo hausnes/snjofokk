@@ -8,6 +8,8 @@ const GAME_SCENE := "res://scenes/main.tscn"
 static var _checked_arguments := false
 
 var _panel_wait := 0.0
+var _submenu: Control  # undermenyen som er open, eller null
+var _opened_from: Control  # knappen som opna han
 
 @onready var _panel: HighscorePanel = $HighscorePanel
 @onready var _cursor: Sprite2D = $Cursor
@@ -22,15 +24,19 @@ func _ready() -> void:
 			return
 
 	$Buttons/Start.pressed.connect(_start.bind(1, false))
-	$Buttons/Level2.pressed.connect(_start.bind(2, false))
-	$Buttons/Practice.pressed.connect(_start.bind(1, true))
-	$Buttons/Practice2.pressed.connect(_start.bind(2, true))
+	$Buttons/Practice.pressed.connect(_open_submenu.bind($PracticeButtons))
+	$Buttons/Settings.pressed.connect(_open_submenu.bind($SettingsButtons))
+	$PracticeButtons/Level2.pressed.connect(_start.bind(2, false))
+	$PracticeButtons/Boss1.pressed.connect(_start.bind(1, true))
+	$PracticeButtons/Boss2.pressed.connect(_start.bind(2, true))
+	for submenu in [$PracticeButtons, $SettingsButtons]:
+		submenu.get_node("Back").pressed.connect(_close_submenu)
 	$Buttons/Highscores.pressed.connect(_show_highscores)
 	$Buttons/Help.pressed.connect(_show_help)
 	$HelpPanel.closed.connect(_on_help_closed)
-	$Buttons/Music.pressed.connect(_toggle.bind("Music"))
-	$Buttons/Effects.pressed.connect(_toggle.bind("Effects"))
-	$Buttons/Vibration.pressed.connect(_toggle_vibration)
+	$SettingsButtons/Music.pressed.connect(_toggle.bind("Music"))
+	$SettingsButtons/Effects.pressed.connect(_toggle.bind("Effects"))
+	$SettingsButtons/Vibration.pressed.connect(_toggle_vibration)
 	$Buttons/Quit.pressed.connect(get_tree().quit)
 	$Buttons/Quit.visible = not OS.has_feature("web")  # ei nettside kan ikkje avslutte seg sjølv
 	_update_labels()
@@ -47,10 +53,30 @@ func _process(delta: float) -> void:
 	if _panel.visible:
 		_close_highscores_on_input(delta)
 		return
+	if _submenu and (Input.is_action_just_pressed("back") or Input.is_action_just_pressed("ui_cancel")):
+		_close_submenu()
 	# Snøballen peikar på den valde knappen.
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused:
 		_cursor.position = focused.global_position + Vector2(-10, focused.size.y / 2.0)
+
+
+## Undermenyane er eigne knapperekkjer på same stad. Berre éi er synleg om gongen.
+func _open_submenu(submenu: Control) -> void:
+	Sound.play("menu_select")
+	_opened_from = get_viewport().gui_get_focus_owner()
+	_submenu = submenu
+	$Buttons.hide()
+	submenu.show()
+	submenu.get_child(0).grab_focus()
+
+
+func _close_submenu() -> void:
+	Sound.play("menu_select")
+	_submenu.hide()
+	_submenu = null
+	$Buttons.show()
+	_opened_from.grab_focus()
 
 
 func _start(level_number: int, practice_boss: bool) -> void:
@@ -64,9 +90,9 @@ func _start(level_number: int, practice_boss: bool) -> void:
 func _show_pad_options(pad: bool) -> void:
 	$PadLabel.visible = pad
 	# Fell kontrollen ut medan valet er markert, må ein annan knapp ta over.
-	if not pad and $Buttons/Vibration.has_focus():
-		$Buttons/Effects.grab_focus()
-	$Buttons/Vibration.visible = pad
+	if not pad and $SettingsButtons/Vibration.has_focus():
+		$SettingsButtons/Effects.grab_focus()
+	$SettingsButtons/Vibration.visible = pad
 
 
 func _toggle_vibration() -> void:
@@ -111,9 +137,9 @@ func _toggle(bus: String) -> void:
 
 
 func _update_labels() -> void:
-	$Buttons/Vibration.text = "VIBRASJON: " + ("PÅ" if Device.vibration else "AV")
-	$Buttons/Music.text = "MUSIKK: " + _on_off("Music")
-	$Buttons/Effects.text = "LYDEFFEKTAR: " + _on_off("Effects")
+	$SettingsButtons/Vibration.text = "VIBRASJON: " + ("PÅ" if Device.vibration else "AV")
+	$SettingsButtons/Music.text = "MUSIKK: " + _on_off("Music")
+	$SettingsButtons/Effects.text = "LYDEFFEKTAR: " + _on_off("Effects")
 
 
 func _on_off(bus: String) -> String:

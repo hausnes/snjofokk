@@ -12,9 +12,9 @@
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 content_margin_left = 4.0
-content_margin_top = 2.0
+content_margin_top = 3.0
 content_margin_right = 4.0
-content_margin_bottom = 2.0
+content_margin_bottom = 3.0
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -97,7 +97,7 @@ horizontal_alignment = 1
 
 [node name="Buttons" type="VBoxContainer" parent="."]
 offset_left = 78.0
-offset_top = 77.0
+offset_top = 84.0
 offset_right = 160.0
 offset_bottom = 213.0
 theme_override_constants/separation = 0
@@ -118,22 +118,6 @@ alignment = 0
 action_mode = 0
 script = ExtResource("7")
 
-[node name="Level2" type="Button" parent="Buttons"]
-layout_mode = 2
-theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
-theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 8
-theme_override_styles/focus = SubResource("empty")
-theme_override_styles/normal = SubResource("empty")
-theme_override_styles/hover = SubResource("empty")
-theme_override_styles/pressed = SubResource("empty")
-text = "START PÅ BRETT 2"
-flat = true
-alignment = 0
-action_mode = 0
-script = ExtResource("7")
-
 [node name="Practice" type="Button" parent="Buttons"]
 layout_mode = 2
 theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
@@ -144,23 +128,7 @@ theme_override_styles/focus = SubResource("empty")
 theme_override_styles/normal = SubResource("empty")
 theme_override_styles/hover = SubResource("empty")
 theme_override_styles/pressed = SubResource("empty")
-text = "ØV PÅ BOSS 1"
-flat = true
-alignment = 0
-action_mode = 0
-script = ExtResource("7")
-
-[node name="Practice2" type="Button" parent="Buttons"]
-layout_mode = 2
-theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
-theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 8
-theme_override_styles/focus = SubResource("empty")
-theme_override_styles/normal = SubResource("empty")
-theme_override_styles/hover = SubResource("empty")
-theme_override_styles/pressed = SubResource("empty")
-text = "ØV PÅ BOSS 2"
+text = "ØVING"
 flat = true
 alignment = 0
 action_mode = 0
@@ -198,7 +166,7 @@ alignment = 0
 action_mode = 0
 script = ExtResource("7")
 
-[node name="Music" type="Button" parent="Buttons"]
+[node name="Settings" type="Button" parent="Buttons"]
 layout_mode = 2
 theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
 theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
@@ -208,40 +176,7 @@ theme_override_styles/focus = SubResource("empty")
 theme_override_styles/normal = SubResource("empty")
 theme_override_styles/hover = SubResource("empty")
 theme_override_styles/pressed = SubResource("empty")
-text = "MUSIKK"
-flat = true
-alignment = 0
-action_mode = 0
-script = ExtResource("7")
-
-[node name="Effects" type="Button" parent="Buttons"]
-layout_mode = 2
-theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
-theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 8
-theme_override_styles/focus = SubResource("empty")
-theme_override_styles/normal = SubResource("empty")
-theme_override_styles/hover = SubResource("empty")
-theme_override_styles/pressed = SubResource("empty")
-text = "LYDEFFEKTAR"
-flat = true
-alignment = 0
-action_mode = 0
-script = ExtResource("7")
-
-[node name="Vibration" type="Button" parent="Buttons"]
-visible = false
-layout_mode = 2
-theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
-theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 8
-theme_override_styles/focus = SubResource("empty")
-theme_override_styles/normal = SubResource("empty")
-theme_override_styles/hover = SubResource("empty")
-theme_override_styles/pressed = SubResource("empty")
-text = "VIBRASJON"
+text = "INNSTILLINGAR"
 flat = true
 alignment = 0
 action_mode = 0
@@ -258,6 +193,151 @@ theme_override_styles/normal = SubResource("empty")
 theme_override_styles/hover = SubResource("empty")
 theme_override_styles/pressed = SubResource("empty")
 text = "AVSLUTT"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="PracticeButtons" type="VBoxContainer" parent="."]
+visible = false
+offset_left = 78.0
+offset_top = 84.0
+offset_right = 160.0
+offset_bottom = 213.0
+theme_override_constants/separation = 0
+
+[node name="Level2" type="Button" parent="PracticeButtons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "BRETT 2: GÅVELAGERET"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="Boss1" type="Button" parent="PracticeButtons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "BOSS 1: DIREKTØR RABATT"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="Boss2" type="Button" parent="PracticeButtons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "BOSS 2: OVERPAKKAREN"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="Back" type="Button" parent="PracticeButtons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "ATTENDE"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="SettingsButtons" type="VBoxContainer" parent="."]
+visible = false
+offset_left = 78.0
+offset_top = 84.0
+offset_right = 160.0
+offset_bottom = 213.0
+theme_override_constants/separation = 0
+
+[node name="Music" type="Button" parent="SettingsButtons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "MUSIKK"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="Effects" type="Button" parent="SettingsButtons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "LYDEFFEKTAR"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="Vibration" type="Button" parent="SettingsButtons"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "VIBRASJON"
+flat = true
+alignment = 0
+action_mode = 0
+script = ExtResource("7")
+
+[node name="Back" type="Button" parent="SettingsButtons"]
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_colors/font_hover_color = Color(0.925, 0.729, 0.298, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+text = "ATTENDE"
 flat = true
 alignment = 0
 action_mode = 0
